@@ -5,7 +5,7 @@
 
 Nothing here corrects a date, time or amount. A disagreement is shown to the reader, never silently resolved.
 """
-import html, re
+import difflib, html, re
 from bs4 import BeautifulSoup, Comment, NavigableString
 
 # ---------------------------------------------------------------- values that matter
@@ -66,7 +66,8 @@ def parse_table(t):
                 for q in range(1, rs): span[(r + q, c)] = dict(d, repeat=True, cont=k > 0)
                 c += 1
         carry(); grid.append(row)
-    grid = [g for g in grid if any(x["text"] for x in g)]
+    blank = [g for g in grid if not any(x["text"] for x in g)]; grid = [g for g in grid if any(x["text"] for x in g)]
+    if len(grid) == 1 and blank and len(grid[0]) > 1 and all(x["th"] for x in grid[0]): grid.append([{"text": "", "th": False, "span": 1, "origin": None, "blank": True} for _ in grid[0]])      # an empty form keeps its headings
     w = max((len(g) for g in grid), default=0)
     # Patram sometimes ends a merged cell too early, which pushes the next rows one column to the left. When a row is short by
     # exactly the merged cells that stood above it, they are carried on, and the row is reported so the reader confirms it.
@@ -247,6 +248,30 @@ def place_check(grid, boxes, max_lines=7):
             for st, en, k, v in values(x["text"]):
                 if k in ("date", "time", "amount") and not {w for w in words(x["text"][st:en])} <= here: out.append((r, k, x["text"][st:en])); break
     return out
+def alike(a, b):
+    """Two readings of one e-mail address, not two neighbouring addresses: the part before the @ must be nearly the same."""
+    return difflib.SequenceMatcher(None, a.split("@")[0], b.split("@")[0]).ratio() >= 0.75
+PLAIN = set("the a an of to for and or in on by with without per this that such any all no is be from as at each".split())
+def label_check(blocks, texts):
+    """A label merged over several rows may hide a second label that Patram skipped (often one printed sideways). Two signs, either is enough:
+    the row's own text names another one ("Normal fee" beside "Late Fee of Rs. 2000"), or no second reading saw the label at all.
+    The right label is never guessed. Returns [{block, row, col, text, says}]."""
+    flat = lambda s: " " + " ".join(words(s)) + " "; mine = flat(" ".join(s for _, s in pieces(blocks))); seen = [flat(t) for t in texts]; out = []
+    for bi, b in enumerate(blocks):
+        for r, row in enumerate(b.get("grid", [])):
+            for c, x in enumerate(row[:-1]):
+                lw = words(x["text"])
+                if not x.get("repeat") or x.get("cont") or x.get("guess") or not 1 <= len(lw) <= 6 or values(x["text"]) or HINDI.search(x["text"]) or (b.get("header") and r == 0): continue
+                own = [y["text"] for y in row[c + 1:] if y["text"] and not y.get("repeat") and not y.get("cont")]
+                if not own or all(y["th"] for y in row if y["text"]): continue                  # heading rows
+                says = ""
+                if len(lw) > 1:
+                    for t in own:
+                        m = next((m for m in re.finditer(r"([A-Za-z]+)\s+" + re.escape(lw[-1]) + r"\b", t, re.I) if m[1].lower() not in PLAIN), None)
+                        if m and m[1].lower() not in lw: says = m[0]; break
+                big = [w for w in lw if len(w) > 2]; unseen = bool(seen and big) and all(s.count(f" {w} ") < mine.count(f" {w} ") for s in seen for w in big)      # word by word, since a label may be printed over two lines
+                if says or unseen: out.append({"block": bi, "row": r, "col": c, "text": x["text"], "says": says, "label": squash(" ".join(own))})
+    return out
 def cross_check(blocks, ocr, boxes=(), extra=()):
     """extra: readings of a cleaned-up picture. They may confirm a value, but they never raise an alarm themselves, since cleaning can remove ink."""
     flags, ocr = [], [o for o in ocr if o and o.strip()]; extra = [o for o in extra if o and o.strip()]
@@ -270,7 +295,7 @@ def cross_check(blocks, ocr, boxes=(), extra=()):
         if not m["ok"]:
             bi, at = m["where"]; ctx0 = m["ctx"]
             if isinstance(at, tuple) and at[0] != "note": ctx0 = ctx0 | {w for x in blocks[bi]["grid"][at[0]] if not x.get("repeat") and not x.get("cont") for w in words(_blank(x["text"])) if len(w) > 2}
-            near = [max(((len(ctx0 & ctx), show(k, v)) for k, v, ctx in l if k == m["kind"] and len(ctx0 & ctx) >= 2), default=(0, ""))[1] for l in left]
+            near = [max(((len(ctx0 & ctx), show(k, v)) for k, v, ctx in l if k == m["kind"] and len(ctx0 & ctx) >= 2 and (k != "email address" or alike(m["value"], v))), default=(0, ""))[1] for l in left]
             m["other"] = near[0] if m["kind"] != "number" and near and near[0] and len(set(near)) == 1 else ""          # only when every reading agrees on the other value
         if not m["ok"]: flags.append(dict(m, why="second reading did not find this" if ocr else "no second reading"))
     # b. printed values that every reading by OCR has, but Patram left out
@@ -313,9 +338,13 @@ def cross_check(blocks, ocr, boxes=(), extra=()):
             if any(x.get("guess") for x in row) and not any(f["block"] == bi and f["row"] == r for f in row_flags):
                 kinds = [k for x in row if x.get("guess") for _, _, k, _ in values(x["text"])]
                 row_flags.append({"block": bi, "row": r, "kind": kinds[0] if kinds else "first cell", "other": "", "merged": squash(" ".join(x["text"] for x in row if x.get("guess") and not x.get("cont"))), "label": squash(" ".join(x["text"] for x in row if not x.get("repeat") and not x.get("cont")))})
+        for r, row in enumerate(b.get("grid", [])[1:], 1):      # the merged cell above ended in the wrong place, so the next one may start in the wrong place too
+            for c, x in enumerate(row):
+                if b["grid"][r - 1][c].get("guess") and not x.get("repeat") and values(x["text"]) and r + 1 < len(b["grid"]) and b["grid"][r + 1][c].get("repeat") and not any(f["block"] == bi and f["row"] == r for f in row_flags):
+                    row_flags.append({"block": bi, "row": r, "kind": values(x["text"])[0][2], "other": "", "edge": squash(b["grid"][r - 1][c]["text"]), "col": c, "label": squash(" ".join(y["text"] for y in row if y is not x and not y.get("repeat") and not y.get("cont")))}); break
     told = [(k, v) for f in row_flags for _, _, k, v in values(f["other"])]
     missing = [(k, v) for k, v in missing if not any(k == a and same(k, v, b) for a, b in told)]       # already reported on its row
-    return {"checked": len(mine), "confirmed": sum(m["ok"] for m in mine), "unclear": flags, "missing": missing, "rows": row_flags, "second_reading": bool(ocr)}
+    return {"checked": len(mine), "confirmed": sum(m["ok"] for m in mine), "unclear": flags, "missing": missing, "rows": row_flags, "labels": label_check(blocks, ocr + extra), "second_reading": bool(ocr)}
 def handwriting(blocks, ocr):
     """Short lines the second reading does not support at all, or a signature repeated above the printed name."""
     seen = [set(words(o)) for o in ocr if o and o.strip()]
@@ -439,7 +468,9 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
     o = []
     note = []
     for i, f in ids.items(): note.append(f'<li><a href="#{i}">{esc(f["text"])}</a>: {("second reading says " + esc(f["other"])) if f.get("other") else esc(f["why"])}.</li>')
-    for i, f in rows.values(): note.append(f'<li><a href="#{pre}row-{i}">{esc(f["label"])}</a>: the {f["kind"]} may be wrong. ' + (f'“{esc(f["merged"])}” was copied from the row above, because the table was not clear here.' if f.get("merged") else f'The second reading of this line is “{esc(f["other"])}”.' if f["other"] else "The second reading did not find it beside this row.") + "</li>")
+    for i, f in rows.values(): note.append(f'<li><a href="#{pre}row-{i}">{esc(f["label"])}</a>: the {f["kind"]} may be wrong. ' + (f'“{esc(f["merged"])}” was copied from the row above, because the table was not clear here.' if f.get("merged") else f'The table was not clear here, and the row above has “{esc(f["edge"])}”.' if f.get("edge") else f'The second reading of this line is “{esc(f["other"])}”.' if f["other"] else "The second reading did not find it beside this row.") + "</li>")
+    labels = {(f["block"], f["row"], f["col"]): (i, f) for i, f in enumerate(chk.get("labels", []), 1)}
+    for i, f in labels.values(): note.append(f'<li><a href="#{pre}label-{i}">{esc(f["label"])}</a>: the label “{esc(f["text"])}” may be wrong for this row. ' + (f'The row itself says “{esc(f["says"])}”.' if f["says"] else "The second reading did not find this label, so another label may be printed here.") + "</li>")
     for k, v in chk["missing"]: note.append(f"<li>{esc(show(k, v))}: the second reading found this {k} on the scan, but it is missing here.</li>")
     if chk.get("cut"): note.insert(0, "<li>This page was too long to read in one go. Text near the end may be missing.</li>")
     for l in chk.get("left_out", []): note.append(f"<li>This printed line may be missing here: “{esc(l)}”.</li>")
@@ -461,13 +492,15 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
                 if r == 0 and b["header"]: continue
                 if r in b["sections"]:
                     t.append(("</tbody><tbody>" if t[-1] != "<tbody>" else "") + f'<tr><th scope="rowgroup" colspan="{w}">{body((bi, (r, 0)), row[0]["text"])}</th></tr>'); continue
+                if row[0].get("blank"): t.append(f'<tr><td colspan="{w}">[Blank, to be filled in]</td></tr>'); continue
                 rf = rows.get((bi, r)); cells = []
                 for c, x in enumerate(row):
                     if x.get("cont") and not x.get("repeat"): continue
                     if x.get("cont"): continue
                     src = next(((bi, (q, c)) for q in range(r, -1, -1) if not g[q][c].get("repeat")), None) if x.get("repeat") else (bi, (r, c))
                     s = body(src, x["text"], not x.get("repeat"))
-                    if rf and (any(k == rf[1]["kind"] for *_, k, _ in values(x["text"])) if not rf[1].get("merged") else x.get("guess")): s = f'<mark{first_id(cells, f"{pre}row-{rf[0]}")}>{esc(x["text"])} {UNCLEAR()}</mark>'
+                    if (bi, r, c) in labels: s = f'<mark id="{pre}label-{labels[bi, r, c][0]}">{esc(x["text"])} {UNCLEAR()}</mark>'
+                    if rf and (c == rf[1]["col"] if rf[1].get("edge") else any(k == rf[1]["kind"] for *_, k, _ in values(x["text"])) if not rf[1].get("merged") else x.get("guess")): s = f'<mark{first_id(cells, f"{pre}row-{rf[0]}")}>{esc(x["text"])} {UNCLEAR()}</mark>'
                     tag = "th" if c == b["rowhead"] else "td"; sp = f' colspan="{x["span"]}"' if x["span"] > 1 else ""
                     cells.append(f'<{tag}{" scope=" + chr(34) + "row" + chr(34) if tag == "th" else ""}{sp}{lang(x["text"])}>{s}</{tag}>')
                 t.append("<tr>" + "".join(cells) + "</tr>")
