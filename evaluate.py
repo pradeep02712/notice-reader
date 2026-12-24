@@ -1,4 +1,4 @@
-"""python evaluate.py: recomputes our test results from the saved outputs of each tool. No GPU, no internet, about a minute.
+"""python evaluate.py: recomputes our test results from the saved outputs of each tool. No GPU, no internet, one to two minutes.
 python evaluate.py --misses also lists each miss. To read the pages again on your own GPU, see phase5/live.py."""
 import os, pathlib, subprocess, sys
 R = pathlib.Path(__file__).resolve().parent; env = dict(os.environ, PYTHONUTF8="1"); bad = 0

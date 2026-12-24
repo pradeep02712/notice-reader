@@ -44,16 +44,17 @@ The model revision is fixed in the code. Loading took 0.5 to 2.5 minutes for us,
 
 **Optional second checker, PaddleOCR.** It removes most false alarms (102 marks became 16 on the 40 test pages, which we had already seen by then). It needs its own environment and a GPU; on a laptop processor it was too slow, and the app then carries on without it. On Linux, in the repository folder:
 ```
-python -m venv app/paddle-env
-app/paddle-env/bin/python -m pip install -r requirements-paddle.txt
-app/paddle-env/bin/python -m pip install paddlepaddle-gpu==3.3.1 --index-url https://www.paddlepaddle.org.cn/packages/stable/cu126/
+pip install uv
+uv venv --python 3.11 app/paddle-env
+uv pip install --python app/paddle-env/bin/python -r requirements-paddle.txt
+uv pip install --python app/paddle-env/bin/python paddlepaddle-gpu==3.3.1 --index-url https://www.paddlepaddle.org.cn/packages/stable/cu126/
 ```
 
 **On Kaggle (free GPU):** upload `phase5/phase5_patram.ipynb`, choose *GPU T4 x2*, turn the internet on, add your Hugging Face token as a secret called `HF_TOKEN`, and run all. It sets up everything above and repeats our Phase 5 run.
 
 ## Reproduce the results
 ```
-python evaluate.py              # recomputes all our test results from saved outputs: no GPU, no internet, about a minute
+python evaluate.py              # recomputes all our test results from saved outputs: no GPU, no internet, one to two minutes
 python evaluate.py --misses     # and every single miss
 ```
 This rescored to the same numbers on Windows (Python 3.13) and Linux (Python 3.14). To make the readings again instead of trusting ours, on a GPU:
@@ -64,7 +65,7 @@ python phase5/live.py --set phase4       # 40 pages
 ```
 Another GPU or library version can change a few words. `phase4/frozen/` and `phase5/frozen/` hold the code and keys as they were before each run, with checksums (`sha256sum -c SHA256.txt`).
 
-Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium`, `python fetch_pages.py`, `python run_tests.py`.
+Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`.
 
 ## How it works
 1. **Patram 1.5** reads the page picture (200 dpi) into simple HTML. In our test it kept more table rows together than any other tool.

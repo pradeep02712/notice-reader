@@ -49,4 +49,4 @@ We are **not** better at single facts than plain OCR: 307 against 303 is within 
 Sessions with screen-reader users first, and changes from what they say. Then a second check for Hindi, sideways labels, a faster and more stable small model, and notices from more issuers.
 
 ## Reproduce
-`python evaluate.py` recomputes the test results above from saved outputs in about a minute, without a GPU. `phase5/live.py` reads the pages again on a GPU. Scans are linked, not copied. Code: Apache 2.0. Patram 1.5: Apache 2.0, BharatGen.
+`python evaluate.py` recomputes the test results above from saved outputs in one to two minutes, without a GPU. `phase5/live.py` reads the pages again on a GPU. Scans are linked, not copied. Code: Apache 2.0. Patram 1.5: Apache 2.0, BharatGen.
