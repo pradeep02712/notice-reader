@@ -1,0 +1,3 @@
+# Optional second checker. Needs its own Python environment, so that it does not disturb the versions Patram needs. See README.md.
+paddleocr[doc-parser]==3.8.0
+setuptools

@@ -3,7 +3,7 @@
     python reader.py notice.pdf -o notice.html            (needs a GPU and access to Patram 1.5)
     python reader.py notice.pdf --saved readings.json     (replays saved Patram readings, no GPU)
 """
-import argparse, hashlib, io, json, os, pathlib, re, sys, time
+import argparse, atexit, hashlib, io, json, os, pathlib, queue, re, subprocess, sys, tempfile, threading, time
 from PIL import Image, ImageOps
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), str(HERE.parent / "engine")]
@@ -56,10 +56,52 @@ def clean(im, run=70):
     if min(dark.shape) > run:
         ln = lines(dark) | lines(dark.T).T; g = np.where(ln, 255, g)
     return Image.fromarray(np.where(g > 170, 255, g).astype("uint8"))
+class Paddle:
+    """PaddleOCR, one more checker that may confirm a value but never raises an alarm. It needs its own Python (see README), named in
+    NOTICE_PADDLE_PYTHON or kept in app/paddle-env. When it is missing or fails, the app carries on without it."""
+    def __init__(self): self.p, self.off, self.lock = None, False, threading.Lock()
+    def python(self):
+        own = [HERE / "paddle-env" / x for x in ("bin/python", "Scripts/python.exe")]; e = os.environ.get("NOTICE_PADDLE_PYTHON")
+        return e if e else next((str(x) for x in own if x.exists()), None)
+    def _start(self):
+        self.p = subprocess.Popen([self.python(), str(HERE / "ppocr_worker.py")], stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
+        self.q = queue.Queue(); p, q = self.p, self.q
+        def pump():
+            for l in p.stdout: q.put(l)
+            q.put("")
+        threading.Thread(target=pump, daemon=True).start(); atexit.register(self.stop); self.ready = False
+    def stop(self):
+        if self.p and self.p.poll() is None: self.p.kill()
+        self.p = None
+    def warm(self):
+        """Starts loading, without waiting for it."""
+        if self.p or self.off or not self.python(): return
+        try: self._start()
+        except OSError as e: print(f"PaddleOCR is not used: {e}", file=sys.stderr); self.off = True
+    def _get(self, limit):
+        try: a = json.loads(self.q.get(timeout=limit) or '{"error": "it stopped"}')
+        except queue.Empty: raise RuntimeError(f"no answer in {limit} seconds") from None
+        if "error" in a: raise RuntimeError(a["error"])
+        return a
+    def text(self, im, limit=60, load=300):
+        """The page as lines of text, or None. A checker that is too slow is dropped, so that it never holds up the reader."""
+        if self.off or not self.python(): return None
+        with self.lock:
+            f = None
+            try:
+                if not self.p: self._start()
+                if not self.ready: self._get(load); self.ready = True
+                fd, f = tempfile.mkstemp(suffix=".png"); os.close(fd); im.save(f)
+                self.p.stdin.write(json.dumps(f) + "\n"); self.p.stdin.flush(); return self._get(limit)["text"]
+            except Exception as e:
+                print(f"PaddleOCR is not used: {type(e).__name__}: {e}", file=sys.stderr); self.stop(); self.off = True; return None
+            finally:
+                if f: pathlib.Path(f).unlink(missing_ok=True)
+PADDLE = Paddle()
 def pytext(im):
     import pytesseract; return pytesseract.image_to_string(im, config="--psm 6")
 def ocr(im):
-    """Tesseract readings with word positions: (two readings, their boxes, one reading of the cleaned-up picture). All empty when Tesseract is not installed; the page then says nothing was double-checked."""
+    """Tesseract readings with word positions: (two readings, their boxes, the readings that may only confirm: the cleaned-up picture and PaddleOCR). All empty when Tesseract is not installed; the page then says nothing was double-checked."""
     try: import pytesseract; pytesseract.get_tesseract_version()
     except Exception: return [], [], []
     text, boxes = [], []
@@ -67,7 +109,7 @@ def ocr(im):
         text.append(pytesseract.image_to_string(im, config=f"--psm {psm}"))
         d = pytesseract.image_to_data(im, config=f"--psm {psm}", output_type=pytesseract.Output.DICT)
         boxes.append([[t, d["left"][i], d["top"][i], d["width"][i], d["height"][i]] for i, t in enumerate(d["text"]) if t.strip()])
-    return text, boxes, [pytext(clean(im))]
+    more = PADDLE.text(im); return text, boxes, [pytext(clean(im))] + ([more] if more else [])
 
 # ---------------------------------------------------------------- Patram
 class Patram:
@@ -76,7 +118,7 @@ class Patram:
         import torch
         from transformers import AutoModelForImageTextToText, AutoProcessor
         if not torch.cuda.is_available(): raise RuntimeError("Patram needs a GPU, and none was found. Use --saved to replay saved readings.")
-        self.torch = torch; kw = dict(revision=REV, trust_remote_code=True)          # the token comes from HF_TOKEN or `hf auth login`
+        PADDLE.warm(); self.torch = torch; kw = dict(revision=REV, trust_remote_code=True)          # the token comes from HF_TOKEN or `hf auth login`
         self.proc = AutoProcessor.from_pretrained(REPO, **kw)
         if not hasattr(self.proc, "image_processor"): raise RuntimeError("Patram's image processor did not load. Check that your Hugging Face account has access to " + REPO)
         self.model = AutoModelForImageTextToText.from_pretrained(REPO, torch_dtype=torch.float16, device_map="auto", **kw).eval()
