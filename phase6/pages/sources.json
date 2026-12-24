@@ -1,0 +1,35 @@
+{
+ "w1": {
+  "url": "https://ncert.nic.in/pdf/announcement/vacancies/nonacademicvacancy/Notice-regarding_Screening_Committee_Cameraman_g2.pdf",
+  "page": 2,
+  "of": 5,
+  "sha256": "846172c22ab07174f4668281d508af70680c0f046b9b5027f14e14f88193cfa5"
+ },
+ "w2": {
+  "url": "https://ncert.nic.in/pdf/announcement/notices/NCERT_Press_Release_CT_AI_grade_9_12.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "03f5cbd8286638a4d7d4789c334f27e5a300416369dca3b04dc11c48fe2c196d"
+ },
+ "w3": {
+  "url": "https://www.ignou.ac.in/viewFile/mpdd/study_material/Price-Catalogue.pdf",
+  "page": 4,
+  "of": 40
+ },
+ "w4": {
+  "url": "https://www.uohyd.ac.in/documents/pm-vidyalaxmi-scheme-brochure.pdf",
+  "page": 2,
+  "of": 2
+ },
+ "w5": {
+  "url": "https://www.csir.res.in/sites/default/files/2023-08/CSIR-GIGW-2023-1.pdf",
+  "page": 1,
+  "of": 1
+ },
+ "w6": {
+  "url": "https://ncert.nic.in/pdf/announcement/vacancies/nonacademicvacancy/Notice-regarding_Screening_Committee_Cameraman_g2.pdf",
+  "page": 1,
+  "of": 5,
+  "sha256": "846172c22ab07174f4668281d508af70680c0f046b9b5027f14e14f88193cfa5"
+ }
+}
