@@ -63,7 +63,7 @@ python fetch_pages.py phase4 phase5      # downloads the original public notices
 python phase5/live.py --set new          # 12 pages
 python phase5/live.py --set phase4       # 40 pages
 ```
-Another GPU or library version can change a few words. `phase4/frozen/` and `phase5/frozen/` hold the code and keys as they were before each run, with checksums (`sha256sum -c SHA256.txt`).
+Another GPU or library version can change a few words. `phase4/frozen/` and `phase5/frozen/` hold the code and keys as they were before each run, with checksums (`sha256sum -c SHA256.txt`). Since then only one sentence of the Reading check has changed in the engine.
 
 Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`. If a site does not send one of the scans (on Kaggle, ugc.gov.in did not), the tests still run.
 
@@ -92,7 +92,7 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 
 ## Limits
 - **Mistakes can go unnoticed.** In the 40-page test, 5 of our 11 misses carried no warning. Two were Patram quietly "correcting" the printed wording. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
-- **Leaflets and brochures.** On a colourful leaflet the app left out two whole boxes of text without a warning, one of them with an income limit, and still said "5 of 5 matched". The Reading check counts only what is on our page, not what was left out. Use it for plain notices.
+- **Leaflets and brochures.** On a colourful leaflet the app left out two whole boxes of text without a warning, one of them with an income limit, and still said "5 of 5 matched". The Reading check counts only what is on our page. The page now says so ("This check cannot see text that was left out"), but the app still does not notice such gaps. Use it for plain notices.
 - English and mixed-English pages. Hindi words are not double-checked. On the one Hindi page we scored, all 11 facts were right, but one ordinary word was misread twice. Handwriting is not read reliably.
 - 34 of the 40 test pages, and all 12 fresh ones, are from CBSE. The answer keys were written by one person and checked by nobody else.
 - Slow, and needs a large GPU.

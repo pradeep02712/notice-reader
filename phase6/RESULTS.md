@@ -43,4 +43,4 @@ The Hindi version of the NCERT notice: **11 of 11 facts, 2 of 2 rows, title as h
 ## 5. Limits
 - One person wrote the key, and nobody else has checked it.
 - After the first run we changed `score_phase6.py` in one place: it looked for "w3" while the results were saved as "w3.pdf", and it now also reads the second run's file. The key and the matching rules are unchanged.
-- We did not change the app to suit these pages.
+- We did not change how the app reads, to suit these pages. After the run we added one sentence to the Reading check: "This check cannot see text that was left out." It tells the reader about the gap; it does not find it.
