@@ -70,8 +70,7 @@ class Im:
     def __init__(s, p): s.filename = p
     def convert(s, m): return s
 Image.open = Im
-root = str(P.parent).replace("\\", "/")
-src = src.replace('glob.glob("/kaggle/input/**/[nu][0-9][0-9].jpg", recursive=True)', f'glob.glob("{root}/phase1/notices/n*.jpg") + glob.glob("{root}/engine/unseen/u*.jpg")').replace("/kaggle/working", tmp)
+src = src.replace("/kaggle/working", tmp).replace('glob.glob("/kaggle/input/**/[nu][0-9][0-9].jpg", recursive=True)', '[f"{k}{i:02d}.jpg" for k in "nu" for i in range(1, 11)]')          # only the names are used
 g = {}; exec(src, g); D = json.load(open(tmp + "/phase2_results.json", encoding="utf-8"))
 assert len(D["parse"][D["best"]]) == 20 and len(D["boxes"]) == 20 and seen["t"].startswith("T:")
 print("ALL OFFLINE CHECKS PASSED")
