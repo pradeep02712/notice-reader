@@ -1,12 +1,13 @@
 """Checks the whole app in a real browser with saved Patram readings (no GPU). Run: python test_app.py [axe.min.js]"""
-import io, json, pathlib, sys, threading, time, urllib.request
+import io, json, pathlib, sys, tempfile, threading, time, urllib.request
 from PIL import Image
 import reader, web
+from pictures import picture
 from reader import BadFile, engine
 ROOT = pathlib.Path(__file__).resolve().parent.parent; P1 = ROOT / "phase1"
-R = json.load(open(P1 / "phase1_results.json", encoding="utf-8")); D = {}
+R = json.load(open(P1 / "phase1_results.json", encoding="utf-8")); D = {}; T = pathlib.Path(tempfile.mkdtemp())
 for n in R["parse"]:
-    im = reader.open_pages((P1 / "notices" / f"{n}.jpg").read_bytes())[0]
+    picture(n).save(T / f"{n}.png"); im = reader.open_pages((T / f"{n}.png").read_bytes())[0]
     D[reader.page_key(im)] = {"html": R["parse"][n]["text"], "ocr": [v for k, v in R["ocr"][n].items() if k.startswith("psm")]}
 class Fake(reader.Saved):
     def __init__(s): s.d = D
@@ -16,7 +17,7 @@ def bad(data, part):
     except BadFile as e: assert part in str(e), (part, str(e)); return
     raise AssertionError("accepted a bad file: " + part)
 # 1. files
-I = [Image.open(P1 / "notices" / f"{n}.jpg").convert("RGB") for n in ("n04", "n01")]
+I = [picture(n) for n in ("n04", "n01")]
 b = io.BytesIO(); I[0].save(b, "PDF", save_all=True, append_images=I[1:], resolution=200); pdf = b.getvalue()
 ims = reader.open_pages(pdf); assert len(ims) == 2 and abs(ims[0].width - I[0].width) <= 2, [x.size for x in ims]
 bad(b"", "empty"); bad(b"hello", "could not be opened"); bad(b"%PDF-1.4 broken", "damaged"); bad(b"x" * (reader.MAX_BYTES + 1), "larger than")
@@ -25,7 +26,7 @@ b = io.BytesIO(); s = [Image.new("RGB", (300, 300), "white")] * 21; s[0].save(b,
 from pypdf import PdfReader, PdfWriter
 w = PdfWriter(clone_from=PdfReader(io.BytesIO(pdf))); w.encrypt("secret"); b = io.BytesIO(); w.write(b); bad(b.getvalue(), "password")
 # 2. several pages, one unreadable
-imgs = [reader.open_pages((P1 / "notices" / f"{n}.jpg").read_bytes())[0] for n in ("n04", "n01")] + [Image.new("RGB", (900, 900), "white")]
+imgs = [reader.open_pages((T / f"{n}.png").read_bytes())[0] for n in ("n04", "n01")] + [Image.new("RGB", (900, 900), "white")]
 doc = reader.read_document(imgs, Fake()); assert doc["ok"] and len(doc["pages"]) == 3 and "error" in doc["pages"][2] and "Page 3 of 3" in doc["html"] and "could not be read" in doc["html"]
 import re
 def order(h): L = [int(x) for x in re.findall(r"<h([1-6])", h)]; return L.count(1) == 1 and L[0] == 1 and all(y <= x + 1 for x, y in zip(L, L[1:]))
@@ -54,14 +55,14 @@ with sync_playwright() as p:
     for n in ("n04", "n01"):
         pg.goto(U); 
         if n == "n04": check("home")
-        pg.set_input_files("#file", str(P1 / "notices" / f"{n}.jpg")); tab_to("Read this notice"); pg.keyboard.press("Enter"); pg.wait_for_selector("#o:not([hidden])", timeout=15000)
+        pg.set_input_files("#file", str(T / f"{n}.png")); tab_to("Read this notice"); pg.keyboard.press("Enter"); pg.wait_for_selector("#o:not([hidden])", timeout=15000)
         assert "Finished" in pg.inner_text("#s"); check("status"); tab_to("Open the notice"); pg.keyboard.press("Enter"); pg.wait_for_selector("#chk"); check("notice_" + n)
         for wd in (360,): pg.set_viewport_size({"width": wd, "height": 800}); check(f"notice_{n}_{wd}"); pg.set_viewport_size({"width": 1100, "height": 900})
     tab_to("Ask a question about this notice"); pg.keyboard.press("Enter"); pg.fill("#q", "What is the last date?"); pg.keyboard.press("Enter"); pg.wait_for_selector("#a"); assert pg.evaluate("document.activeElement.id") == "a", "focus must move to the answer"
     assert "were found" in pg.inner_text("main"); check("answer"); pg.fill("#q", "wrong"); pg.keyboard.press("Enter"); pg.wait_for_function("document.body.innerText.includes('Please confirm: 19.12.2026')")
     pg.goto(U); f = shots / "bad.pdf" if shots else pathlib.Path("bad.pdf"); f.write_bytes(b"%PDF-1.4 x"); pg.set_input_files("#file", str(f)); pg.click("button"); assert "damaged" in pg.inner_text("[role=alert]"); check("error"); f.unlink()
     assert pg.goto(U + "/notice/nope").status == 404; check("404")
-    noj = br.new_context(java_script_enabled=False).new_page(); noj.goto(U); noj.set_input_files("#file", str(P1 / "notices" / "n01.jpg")); noj.click("button"); time.sleep(1.5); noj.goto(noj.url); assert "Open the notice" in noj.inner_text("main"), "must work without scripts"
+    noj = br.new_context(java_script_enabled=False).new_page(); noj.goto(U); noj.set_input_files("#file", str(T / "n01.png")); noj.click("button"); time.sleep(1.5); noj.goto(noj.url); assert "Open the notice" in noj.inner_text("main"), "must work without scripts"
     assert not errs, errs; br.close()
 k = len(web.JOBS); web.sweep(time.time()); assert k and len(web.JOBS) == k; web.sweep(time.time() + web.KEEP + 60); assert not web.JOBS, "old notices must be deleted"
 srv.shutdown(); print("axe:", "not run" if not axe else found or "no violations"); print("APP CHECKS PASSED" if not found else "ACCESSIBILITY PROBLEMS FOUND")

@@ -2,8 +2,9 @@
 import json, pathlib, re, sys, tempfile, types, urllib.request
 from bs4 import BeautifulSoup
 import reader
+from pictures import picture
 A = pathlib.Path(__file__).resolve().parent; P1 = A.parent / "phase1"; R = json.load(open(P1 / "phase1_results.json", encoding="utf-8"))
-load = lambda n: reader.open_pages((P1 / "notices" / f"{n}.jpg").read_bytes())[0]
+T = pathlib.Path(tempfile.mkdtemp()); [picture(n).save(T / f"{n}.png") for n in ("n06", "n01")]; load = lambda n: reader.open_pages((T / f"{n}.png").read_bytes())[0]
 KEY = {reader.page_key(load(n)): n for n in ("n06", "n01")}; calls = []
 def short(h):       # what the fast prompt did on n06: only the start of the page
     ps = BeautifulSoup(h, "html.parser").find_all(["p", "div", "h1", "h2"]); return "".join(f"<p>{p.get_text(' ')}</p>" for p in ps[:3])[:500]
@@ -23,8 +24,8 @@ fast = reader.engine.convert(short(R["parse"]["n06"]["text"]), fake_ocr(load("n0
 tmp = tempfile.mkdtemp().replace("\\", "/"); sys.modules["kaggle_secrets"] = types.SimpleNamespace(UserSecretsClient=lambda: types.SimpleNamespace(get_secret=lambda n: "t"))
 sys.modules["torch"] = types.SimpleNamespace(cuda=types.SimpleNamespace(device_count=lambda: 2, max_memory_allocated=lambda g: 2**33)); reader.Patram = Fake
 import logging; logging.getLogger("werkzeug").setLevel(40)
-src = (A / "kaggle_cell.py").read_text(encoding="utf-8").replace("DATESHEET", '"x.pdf"', 1)
+src = (A / "kaggle_cell.py").read_text(encoding="utf-8").replace("DATESHEET", '"x.pdf"', 1).replace("/kaggle/working", tmp)
 src = src.replace("reader.pytext(", "str(")
-src = src.replace('glob.glob(f"/kaggle/input/**/{n}.jpg", recursive=True)[0]', f'"{(P1 / "notices").as_posix()}/" + n + ".jpg"').replace("/kaggle/working", tmp).replace("one(f, fetch(B + f), asks)", 'one(f, im("n01"), [(1, q) for _, q in asks])')
+src = src.replace('glob.glob(f"/kaggle/input/**/{n}.jpg", recursive=True)[0]', f'"{T.as_posix()}/" + n + ".png"').replace("one(f, fetch(B + f), asks)", 'one(f, im("n01"), [(1, q) for _, q in asks])')
 exec(src, {}); D = json.load(open(tmp + "/phase3_results.json", encoding="utf-8")); assert len(D["docs"]) == 5 and all(x["state"] == "done" for x in D["docs"].values()) and len(D["asks"]) == 6 and "NO ANSWER" not in str(D["asks"])
 print("RESCUE AND REHEARSAL PASSED")
