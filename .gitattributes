@@ -1,0 +1,2 @@
+# Keep every byte as it is: the frozen checksums depend on it.
+* -text

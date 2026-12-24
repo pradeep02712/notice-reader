@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+app/paddle-env/
+app/samples/*.pdf
+app/samples/*.html
+**/pages/*.jpg
+phase1/notices/*.jpg
+engine/unseen/*.jpg
+user_test/materials/
+phase5/live_*.json
