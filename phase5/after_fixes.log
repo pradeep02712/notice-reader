@@ -1,0 +1,19 @@
+First look (frozen, the fair score)          facts 307/315  rows 85/88  titles 21/22  pages with nothing missed 31/40  marks 102 {'t02': 2, 't07': 2, 't08': 2, 't14': 2, 't16': 1, 't17': 1, 't18': 2, 't26': 1, 't27': 3, 't29': 21, 't31': 65}
+After fixes, pages seen, no PaddleOCR        facts 307/315  rows 85/88  titles 21/22  pages with nothing missed 31/40  marks 105 {'t02': 2, 't07': 2, 't08': 2, 't13': 1, 't14': 3, 't16': 1, 't17': 1, 't18': 2, 't26': 1, 't27': 3, 't29': 21, 't31': 66}
+After fixes, pages seen, with PaddleOCR      facts 307/315  rows 85/88  titles 21/22  pages with nothing missed 31/40  marks 16 {'t02': 2, 't08': 1, 't13': 1, 't14': 3, 't16': 1, 't18': 2, 't27': 3, 't31': 3}
+   t02 value 05 -> 
+   t02 row 13.10.2025 (Monday) to 27.10.2025 (Monday) | date | 
+   t08 row IPS Marking Scheme 2024 01.10.2024 | date | 
+   t13 label Normal fee | Late Fee | Late Fee of Rs. 2000 per candidate in addition to the normal
+   t14 value Rs. 320 -> 
+   t14 value 3 -> 
+   t14 label Normal fee | Late Fee | Late Fee of Rs. 2000 per candidate in addition to the normal
+   t16 value oavsbsr.od@gov.in -> oavsbbsr.od@gov.in
+   t18 value 2025 -> 
+   t18 value 26 -> 
+   t27 value oavsbsr.od@gov.in -> oavsbbsr.od@gov.in
+   t27 value cbsemmediapr@cbsehiksha.in -> cbsemediapr@cbseshiksha.in
+   t27 value callcentre@cbsehiksha.in -> callcentre@cbseshiksha.in
+   t31 row 122 SANSKRIT | time | 10:30 AM - 01:30 PM
+   t31 row 133 TAMANG | time | 10:30 AM - 01:30 PM
+   t31 row 303 URDU COURSE-B | time | 10:30 AM - 01:30 PM
