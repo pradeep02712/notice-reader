@@ -1,0 +1,442 @@
+{
+ "t01": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Grading_System_Explained_16052024.pdf",
+  "page": 2,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 0,
+  "size": [
+   1692,
+   2300
+  ]
+ },
+ "t02": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/REMINDER_1_LOC_CORRECTION_22102025.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 2,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t03": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Change_Sequence_Post_result_activities_02052025.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 3,
+  "size": [
+   1745,
+   2400
+  ]
+ },
+ "t04": {
+  "url": "https://cdn.s3waas.gov.in/s3d9fc5b73a8d78fad3d6dffe419384e70/uploads/2026/12/17975062718209.pdf",
+  "page": 2,
+  "of": 2,
+  "from": "district",
+  "candidate": 4,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t05": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/FAQ_LOC_2024_13092024.pdf",
+  "page": 6,
+  "of": 13,
+  "from": "cbse",
+  "candidate": 5,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t06": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Practical_Guidelines_2024_12122023.pdf",
+  "page": 14,
+  "of": 16,
+  "from": "cbse",
+  "candidate": 6,
+  "size": [
+   1692,
+   2300
+  ]
+ },
+ "t07": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/20240214_Livewebsite_BE.pdf",
+  "page": 3,
+  "of": 3,
+  "from": "cbse",
+  "candidate": 8,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t08": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Letter_Principal_Centre_IPS2024_11102024.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 9,
+  "size": [
+   1654,
+   2339
+  ]
+ },
+ "t09": {
+  "url": "https://www.icmr.gov.in/icmrobject/uploads/WhatsNew/1797854203_publicnoticeforinvitingsuggestionsonrctforasddated21dec2026.pdf",
+  "page": 2,
+  "of": 3,
+  "from": "central",
+  "candidate": 11,
+  "size": [
+   1700,
+   2200
+  ]
+ },
+ "t10": {
+  "url": "https://wcd.gov.in/images/uploaded/1796814755_EuuCK8YkHZ.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "central",
+  "candidate": 12,
+  "size": [
+   1653,
+   2339
+  ]
+ },
+ "t11": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/PRIVATE_SUPPLEMENTARY_X_XII_31052024.pdf",
+  "page": 2,
+  "of": 12,
+  "from": "cbse",
+  "candidate": 14,
+  "size": [
+   1692,
+   2300
+  ]
+ },
+ "t12": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Online_Submission_List_Candidates_XII_Supplementary_2026_30062026.pdf",
+  "page": 8,
+  "of": 11,
+  "from": "cbse",
+  "candidate": 16,
+  "size": [
+   1631,
+   2325
+  ]
+ },
+ "t13": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Notice_Examination_Reforms_15042026.pdf",
+  "page": 4,
+  "of": 4,
+  "from": "cbse_2026",
+  "candidate": 19,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t14": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/LOC_Class_X_Second_Examination_17032026.pdf",
+  "page": 7,
+  "of": 8,
+  "from": "cbse_2026",
+  "candidate": 23,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t15": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Class_X_Press_Release_supplementary_2023_04082023.pdf",
+  "page": 3,
+  "of": 4,
+  "from": "cbse",
+  "candidate": 25,
+  "size": [
+   1700,
+   2312
+  ]
+ },
+ "t16": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Guidelines_SOP_Conduct_Practical_Examinations_07122026.pdf",
+  "page": 2,
+  "of": 19,
+  "from": "central",
+  "candidate": 26,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t17": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Prior_Intimation_Preparatory_Measures_Registration_07122026.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "central",
+  "candidate": 27,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t18": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Webinar_Two_Board_Examination_19112025.pdf",
+  "page": 1,
+  "of": 3,
+  "from": "cbse",
+  "candidate": 28,
+  "size": [
+   1653,
+   2339
+  ]
+ },
+ "t19": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/full_final_settlement_payment_centre_charges_03052023.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 31,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t20": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Post_Result_declaration_Facilities_Class_X_05082026.pdf",
+  "page": 7,
+  "of": 9,
+  "from": "cbse",
+  "candidate": 33,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t21": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Daily_updation_OECMS_Centres_12032024.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 34,
+  "size": [
+   1700,
+   2339
+  ]
+ },
+ "t22": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Issuance_Admit_card_Supplementary_2026_21072026.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse_2026",
+  "candidate": 35,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t23": {
+  "url": "https://www.icmr.gov.in/icmrobject/uploads/WhatsNew/1797480400_sts2024officememoramdum.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "central",
+  "candidate": 37,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t24": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Reminer_7_LOC_29092025.pdf",
+  "page": 2,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 38,
+  "size": [
+   1656,
+   2256
+  ]
+ },
+ "t25": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/CE_Signed_Prohibition_collection_unauthorized_fees_30032026.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 42,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t26": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/LOC_Prior_Information_10092026.pdf",
+  "page": 1,
+  "of": 3,
+  "from": "cbse",
+  "candidate": 43,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t27": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/admitcard_05052026.pdf",
+  "page": 2,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 44,
+  "size": [
+   1653,
+   2339
+  ]
+ },
+ "t28": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Correction_LOC_2025_CAMC_08042025.pdf",
+  "page": 2,
+  "of": 3,
+  "from": "cbse",
+  "candidate": 45,
+  "size": [
+   1745,
+   2400
+  ]
+ },
+ "t29": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Notice_Marks_Distributions_2025_X_18112025.pdf",
+  "page": 4,
+  "of": 4,
+  "from": "cbse",
+  "candidate": 46,
+  "size": [
+   2339,
+   1656
+  ]
+ },
+ "t30": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/IPS_Closing_Final_09032023.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 47,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t31": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Class%20X_Date_Sheet_Supplementary_Exam_2023_01062023.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 48,
+  "size": [
+   1500,
+   2348
+  ]
+ },
+ "t32": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/LOC_Reminder_6_03102024.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 50,
+  "size": [
+   1653,
+   2338
+  ]
+ },
+ "t33": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Private_Online_Submission_XII_Supplementary_2026_30062026.pdf",
+  "page": 8,
+  "of": 10,
+  "from": "cbse_2026",
+  "candidate": 53,
+  "size": [
+   1631,
+   2325
+  ]
+ },
+ "t34": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Ensuring_distribution_question_Admit_Cards_2026_14022026.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 55,
+  "size": [
+   1745,
+   2400
+  ]
+ },
+ "t35": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/OSM_Mass_Mock_Evalauation_25022026.pdf",
+  "page": 1,
+  "of": 2,
+  "from": "cbse",
+  "candidate": 56,
+  "size": [
+   1653,
+   2339
+  ]
+ },
+ "t36": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/BoardExamMiddleEast_01032026.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 61,
+  "size": [
+   1653,
+   2339
+  ]
+ },
+ "t37": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Process_verification_Class_X_XII_Examination_2023_Manipur_23052023.pdf",
+  "page": 1,
+  "of": 1,
+  "from": "cbse",
+  "candidate": 62,
+  "size": [
+   1656,
+   2339
+  ]
+ },
+ "t38": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Notice_Class_XII_Verification_Photocopy_Revaluation_13052024.pdf",
+  "page": 4,
+  "of": 5,
+  "from": "cbse",
+  "candidate": 63,
+  "size": [
+   1692,
+   2300
+  ]
+ },
+ "t39": {
+  "url": "https://cdn.s3waas.gov.in/s38cb22bdd0b7ba1ab13d742e22eed8da2/uploads/2026/12/17974858368368.pdf",
+  "page": 2,
+  "of": 3,
+  "from": "district",
+  "candidate": 68,
+  "size": [
+   1457,
+   2400
+  ]
+ },
+ "t40": {
+  "url": "https://cdn.s3waas.gov.in/s3d1f491a404d6854880943e5c3cd9ca25/uploads/2026/11/17951707612836.pdf",
+  "page": 2,
+  "of": 2,
+  "from": "district",
+  "candidate": 70,
+  "size": [
+   1653,
+   2339
+  ]
+ }
+}
