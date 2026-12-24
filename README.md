@@ -57,7 +57,7 @@ uv pip install --python app/paddle-env/bin/python paddlepaddle-gpu==3.3.1 --inde
 python evaluate.py              # recomputes all our test results from saved outputs: no GPU, no internet, one to two minutes
 python evaluate.py --misses     # and every single miss
 ```
-This rescored to the same numbers on Windows (Python 3.13) and Linux (Python 3.14). To make the readings again instead of trusting ours, on a GPU:
+This rescored to the same numbers on Windows (Python 3.13) and Linux (Python 3.14). We also followed this README from `git clone` on a clean Kaggle machine and repaired what broke ([phase6/RESULTS.md](phase6/RESULTS.md)). To make the readings again instead of trusting ours, on a GPU:
 ```
 python fetch_pages.py phase4 phase5      # downloads the original public notices
 python phase5/live.py --set new          # 12 pages
@@ -65,7 +65,7 @@ python phase5/live.py --set phase4       # 40 pages
 ```
 Another GPU or library version can change a few words. `phase4/frozen/` and `phase5/frozen/` hold the code and keys as they were before each run, with checksums (`sha256sum -c SHA256.txt`).
 
-Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`.
+Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`. If a site does not send one of the scans (on Kaggle, ugc.gov.in did not), the tests still run.
 
 ## How it works
 1. **Patram 1.5** reads the page picture (200 dpi) into simple HTML. In our test it kept more table rows together than any other tool.
@@ -79,10 +79,11 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 |---|---|
 | 40 new notices against five other tools; speed, memory, cost, 4-bit | [phase4/RESULTS.md](phase4/RESULTS.md) |
 | Fixes after that test, planted mistakes, 12 fresh notices, PubTabNet | [phase5/RESULTS.md](phase5/RESULTS.md) |
+| Our own README on a clean machine, five new documents, one Hindi page | [phase6/RESULTS.md](phase6/RESULTS.md) |
 | How it was built | [phase1](phase1/RESULTS.md), [engine](engine/RESULTS.md), [app](app/RESULTS.md) |
 | How many notices are only pictures | [evidence/](evidence/notice_survey.csv) |
 
-**In short.** On 40 new notices: 307 of 315 facts and 85 of 88 table rows right. The best plain OCR got 303 facts, which is level with ours, and 73 rows. On 12 fresh notices, after two fixes: 73 of 73 facts and 19 of 19 rows, but that is a small and easy set. On 100 tables of the public PubTabNet benchmark: TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. So our own code does not help on those tables; what it adds is headings, a second try when Patram gets stuck, and warnings.
+**In short.** On 40 new notices: 307 of 315 facts and 85 of 88 table rows right. The best plain OCR got 303 facts, which is level with ours, and 73 rows. On 12 fresh notices, after two fixes: 73 of 73 facts and 19 of 19 rows, but that is a small and easy set; a second run on a clean machine gave the same scores. On five new documents from other bodies: 41 of 46 facts, and all four silent misses were on one colourful leaflet. On 100 tables of the public PubTabNet benchmark: TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. So our own code does not help on those tables; what it adds is headings, a second try when Patram gets stuck, and warnings.
 
 - **Speed and memory** (2 x Tesla T4, half precision, 40 pages): mean 94.6 s a page, median 79 s, 0.63 pages a minute; 8.3 + 9.2 GB.
 - **Cost:** about $18 per 1,000 pages, counting only the two GPUs at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour per T4 (read on 24 December 2026).
@@ -91,7 +92,8 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 
 ## Limits
 - **Mistakes can go unnoticed.** In the 40-page test, 5 of our 11 misses carried no warning. Two were Patram quietly "correcting" the printed wording. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
-- English and mixed-English pages. Hindi is read but not double-checked or scored. Handwriting is not read reliably.
+- **Leaflets and brochures.** On a colourful leaflet the app left out two whole boxes of text without a warning, one of them with an income limit, and still said "5 of 5 matched". The Reading check counts only what is on our page, not what was left out. Use it for plain notices.
+- English and mixed-English pages. Hindi words are not double-checked. On the one Hindi page we scored, all 11 facts were right, but one ordinary word was misread twice. Handwriting is not read reliably.
 - 34 of the 40 test pages, and all 12 fresh ones, are from CBSE. The answer keys were written by one person and checked by nobody else.
 - Slow, and needs a large GPU.
 - Do not upload identity cards, bank papers or medical records. Uploaded files stay in the memory of the computer that runs the app and are deleted about an hour after they are read. The app has no login; do not put it on the open internet as it is.

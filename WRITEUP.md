@@ -28,7 +28,9 @@ Notice Reader turns a scan into one web page with real headings and tables, and 
 
 We are **not** better at single facts than plain OCR: 307 against 303 is within chance. The gain is structure. Plain OCR's rows counted as right if the words merely stayed close together.
 
-**12 fresh notices** after two fixes, frozen again (all CBSE, a small and easy set): 73 of 73 facts, 19 of 19 rows, 7 of 7 titles. PaddleOCR got 70, 13 and 0. Mean 72.9 s a page.
+**12 fresh notices** after two fixes, frozen again (all CBSE, a small and easy set): 73 of 73 facts, 19 of 19 rows, 7 of 7 titles. PaddleOCR got 70, 13 and 0. Mean 72.9 s a page. Run again from the public repository on a clean machine: the same scores.
+
+**Five new documents, none from CBSE:** 41 of 46 facts, 2 of 2 rows, 2 of 4 titles. Four of the five misses are on one leaflet (see "Failures").
 
 **Public benchmark: 100 random PubTabNet tables.** These are small pictures from scientific articles, so not a close match; we found no public benchmark of Indian notices. TEDS (1 is perfect, merged cells repeated for all): **ours 0.942, Patram alone 0.944, PP-StructureV3 0.867.** On the strict score ours is 0.910 and Patram alone 0.925, because we repeat merged cells for screen readers. So on these tables the credit is Patram's, not our code's. Patram may have seen this data in training; we do not know.
 
@@ -41,7 +43,8 @@ We are **not** better at single facts than plain OCR: 307 against 303 is within 
 - **Warnings miss many real mistakes on poor pictures.** In the PubTabNet tables, 84 number cells had changed digits and only 32 of them carried a warning. Another 95 had a missing or misplaced number, and none was marked. When both readers make the same mistake, comparing them shows nothing.
 - **False alarms.** The first version made 102 marks, nearly all on right values, most of them on two dense tables. With PaddleOCR as a second checker it is 16, measured on the same pages, so not a fair test.
 - **Slow**, about 40 to 70 times slower than plain OCR, and it needs a large GPU.
-- Hindi is read, but not double-checked or scored.
+- **Left-out text.** On a colourful leaflet the app dropped two whole boxes, one with an income limit, and gave no warning. Its Reading check counts only what is on our page.
+- Hindi is not double-checked. On the one page we scored, 11 of 11 facts were right, but one ordinary word was misread twice.
 - One person wrote the keys, and nobody else has checked them.
 - **No blind person has tested it yet.** The automatic accessibility check finds no violations, which is not the same as being usable. The test plan and materials are ready (`user_test/`).
 
