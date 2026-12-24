@@ -1,0 +1,6 @@
+# To read new notices with Patram 1.5 on a GPU. Install PyTorch for your CUDA version first.
+-r requirements.txt
+transformers==4.57.6
+accelerate
+einops
+torch

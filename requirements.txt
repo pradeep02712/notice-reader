@@ -1,0 +1,7 @@
+# Enough for evaluate.py, the saved samples and the tests (no GPU). pypdfium2 is pinned because saved readings are looked up by the page's pixels.
+flask>=3
+pypdfium2==5.16.0
+pillow
+beautifulsoup4
+pytesseract
+apted==1.1.0
