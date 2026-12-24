@@ -511,7 +511,7 @@ def check_box(chks, notes, images, hindi):
     """The first thing a reader needs: what was double-checked and what was not. notes: [(page label or "", [li])]"""
     n = sum(len(x) for _, x in notes); done, tot = sum(c["confirmed"] for c in chks), sum(c["checked"] for c in chks); none = [c for c in chks if not c["second_reading"]]
     if len(none) == len(chks): head = "No second reading was available, so nothing on this page has been double-checked."
-    else: head = f"{done} of {tot} dates, times, amounts, numbers and email addresses matched a second reading of the scan." + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "") + (" Please confirm these before you rely on them:" if n else "")
+    else: head = f"{done} of {tot} dates, times, amounts, numbers and email addresses matched a second reading of the scan." + (" Other text may be missing too." if any(c["missing"] or c.get("left_out") or c.get("cut") for c in chks) else " This check cannot see text that was left out.") + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "") + (" Please confirm these before you rely on them:" if n else "")
     lst = "".join((f"<h3>{esc(l)}</h3>" if l else "") + f"<ul>{''.join(x)}</ul>" for l, x in notes if x)
     return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p>{lst}' + (f"<p>{images} logo{'s' if images > 1 else ''} or signature image{'s' if images > 1 else ''} not described.</p>" if images else "") + ("<p>Hindi text was not double-checked.</p>" if hindi else "") + "</section>"
 def shell(name, body, lang="en-IN"):
