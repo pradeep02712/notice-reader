@@ -41,7 +41,7 @@ def sample(a):
     except Exception as e: return f"sample {n}: {type(e).__name__} {e}"
 if __name__ == "__main__":
     from threading import Lock
-    LOCK = Lock(); want = sys.argv[1:] or [*(k for k in SETS if k != "phase7"), "samples"]          # the tests do not need the final test's pages; J = []
+    LOCK = Lock(); want = sys.argv[1:] or [*(k for k in SETS if k != "phase7"), "samples"]; J = []          # the tests do not need the final test's pages
     for k in want:
         if k in SETS: J += [(SETS[k], n, s) for n, s in json.loads((R / SETS[k] / "sources.json").read_text(encoding="utf-8")).items()]
         elif k != "samples": sys.exit(f"Unknown set {k}. Choose from {', '.join([*SETS, 'samples'])}.")
