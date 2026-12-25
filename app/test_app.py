@@ -62,7 +62,9 @@ with sync_playwright() as p:
     assert "were found" in pg.inner_text("main"); check("answer"); pg.fill("#q", "wrong"); pg.keyboard.press("Enter"); pg.wait_for_function("document.body.innerText.includes('Please confirm: 19.12.2026')")
     pg.goto(U); f = shots / "bad.pdf" if shots else pathlib.Path("bad.pdf"); f.write_bytes(b"%PDF-1.4 x"); pg.set_input_files("#file", str(f)); pg.click("button"); assert "damaged" in pg.inner_text("[role=alert]"); check("error"); f.unlink()
     assert pg.goto(U + "/notice/nope").status == 404; check("404")
-    noj = br.new_context(java_script_enabled=False).new_page(); noj.goto(U); noj.set_input_files("#file", str(T / "n01.png")); noj.click("button"); time.sleep(1.5); noj.goto(noj.url); assert "Open the notice" in noj.inner_text("main"), "must work without scripts"
+    noj = br.new_context(java_script_enabled=False).new_page(); noj.goto(U); noj.set_input_files("#file", str(T / "n01.png")); noj.click("button"); end = time.time() + 15          # a busy computer needs longer
+    while "Open the notice" not in noj.inner_text("main") and time.time() < end: time.sleep(.5); noj.goto(noj.url)
+    assert "Open the notice" in noj.inner_text("main"), "must work without scripts"
     assert not errs, errs; br.close()
 k = len(web.JOBS); web.sweep(time.time()); assert k and len(web.JOBS) == k; web.sweep(time.time() + web.KEEP + 60); assert not web.JOBS, "old notices must be deleted"
 srv.shutdown(); print("axe:", "not run" if not axe else found or "no violations"); print("APP CHECKS PASSED" if not found else "ACCESSIBILITY PROBLEMS FOUND")
