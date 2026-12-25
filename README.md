@@ -14,14 +14,25 @@ Many Indian education notices are published as pictures of paper. A screen reade
 | Tesseract | 332 | 23 | 0 | 2.0 |
 | PaddleOCR document mode (PP-StructureV3) | 253 | 26 | 21 | 2.7 |
 
-**The reading is Patram's own: our code does not make it more accurate.** On facts we are level with Patram alone, and on table rows we were worse. Two faults of ours caused the lost rows: one page crashed because the GPU was full, and one table lost a column. Both are repaired, and on the same 30 pages the repaired app gets 370 facts and 35 rows. **That is not a test score**, because the repairs were made after seeing those pages.
+**The reading is Patram's own: our code does not make it more accurate.** On facts we are level with Patram alone, and on table rows we were worse. Two faults of ours caused the lost rows: one page crashed because the GPU was full, and one table lost a column. Both are repaired, and on the same 30 pages today's app gets 371 facts and 35 rows. **That is not a test score**, because the repairs were made after seeing those pages.
 
 What our code adds is headings, warnings on doubtful values, and about a quarter less waiting than Patram alone. Good plain OCR is close on single facts and far faster, but gives no headings and keeps fewer table rows together. All results: [Results](#results).
 
 **No blind or low-vision person has tested it yet.** The plan is in [user_test/](user_test/README.md).
 
+## Where to find what the track asks for
+| Asked for | Where |
+|---|---|
+| A working product | [Demo page](https://pradeep02712.github.io/notice-reader/) with saved readings, [Try it without a GPU](#try-it-without-a-gpu), or [notice_reader.ipynb](notice_reader.ipynb) on a free Kaggle GPU for your own document |
+| One script that prints the results | `python evaluate.py` |
+| At least 30 target documents, accuracy per field | 30 in the final test, 40 in Phase 4: [by kind of fact](#by-kind-of-fact) |
+| Public benchmark | PubTabNet, 100 tables: [Results](#results) |
+| Pages a minute, response time, cost, memory, quantisation | [Results](#results) |
+| Failures | [Limits](#limits) |
+| Write-up, two pages | [WRITEUP.pdf](WRITEUP.pdf) |
+
 ## Try it without a GPU
-**Quickest look:** open `docs/index.html` in a browser. It shows three real notices read earlier, and needs no installation.
+**Quickest look:** the [demo page](https://pradeep02712.github.io/notice-reader/) shows three real notices read earlier. It does not read new files. The same page is in `docs/index.html`.
 
 Needs Python 3.11 or later. Three real CBSE circulars are replayed from saved Patram readings. Fetching them needs the internet.
 
@@ -53,7 +64,7 @@ uv pip install --python app/paddle-env/bin/python -r requirements-paddle.txt
 uv pip install --python app/paddle-env/bin/python paddlepaddle-gpu==3.3.1 --index-url https://www.paddlepaddle.org.cn/packages/stable/cu126/
 ```
 
-**On Kaggle (free GPU):** upload `phase5/phase5_patram.ipynb`, choose *GPU T4 x2*, turn the internet on, add your Hugging Face token as a secret called `HF_TOKEN`, and run all. It repeats our Phase 5 run, with the older version of the app that is packed inside it.
+**On Kaggle (free GPU, nothing to install):** upload [notice_reader.ipynb](notice_reader.ipynb), choose *GPU T4 x2*, turn the internet on, add your Hugging Face token as a secret called `HF_TOKEN`, and run all. It reads a sample with today's app; put your own file or a web address in cell 3. The last cell can repeat the final test. The notebook also has steps for Colab, which we have not tried.
 
 ## Reproduce the results
 ```
@@ -73,9 +84,9 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 ## How it works
 1. **Patram 1.5** reads the page picture (200 dpi) into simple HTML. It is not allowed to write layout tags, which saves time.
 2. **Tesseract** reads the page twice, on its own. A third reading of a cleaned picture, and PaddleOCR if installed, may confirm a value but never mark one as doubtful. They also help to notice missing words.
-3. **The engine** (`engine/engine.py`, plain Python) compares every date, time, amount, number and e-mail address, checks that each table value stands beside the right row, and looks for merged labels that do not fit their row.
-4. **Second try.** If words are missing, Patram is asked for that piece again, and it is shown at the end of the page. If printed lines or a column are missing, or Patram got stuck repeating itself, the whole page is read again with all tags allowed.
-5. **One accessible page.** The engine never corrects a value silently. A doubtful one is marked, with the other reading beside it when there is one. Readers can also ask Patram a question about the page.
+3. **The engine** (`engine/engine.py`, plain Python) compares every date, time, amount, number and e-mail address, checks that each table value stands beside the right row, and looks for merged labels that do not fit their row. It also warns when a small word that turns the meaning around (not, no, unless, only, before, after) is lost, added or changed, and when a sentence is found in none of the second readings. If a PDF has real text inside, that text is used as one more reading.
+4. **Second try.** If words are missing, Patram is asked for that piece again, and it is shown at the end of the page. If printed lines or a column are missing, or Patram got stuck repeating itself, the whole page is read again with all tags allowed. If much is still missing, Patram gets a slightly smaller picture, and then the page in two halves. The most complete reading is kept.
+5. **One accessible page.** One short line at the top says how many values matched and links to what needs confirming. A list at the end quotes the dates, times and amounts with the words around them, deadlines first, each linked to its place. The engine never corrects a value silently. A doubtful one is marked, with the other reading beside it when there is one. Readers can also ask Patram a question about the page.
 
 ## Results
 | What | Where |
@@ -84,11 +95,24 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Fixes after that test, planted mistakes, 12 fresh notices, PubTabNet | [phase5/RESULTS.md](phase5/RESULTS.md) |
 | Our own README on a clean machine, five new documents, one Hindi page | [phase6/RESULTS.md](phase6/RESULTS.md) |
 | **Final test on 30 new notices**, the fair test of Patram alone, a correction, missing text, and the last repairs | [phase7/RESULTS.md](phase7/RESULTS.md) |
+| The latest version: new warnings, listening time, JSON fields on 17 new notices, painted-over values, worse pictures, half precision | [phase8/RESULTS.md](phase8/RESULTS.md) |
 | How it was built | [phase1](phase1/RESULTS.md), [engine](engine/RESULTS.md), [app](app/RESULTS.md) |
 | How many notices are only pictures | [evidence/](evidence/notice_survey.csv) |
 
 **In short.**
 - **Final test (30 notices, none from CBSE):** the table at the top. 21 of 30 pages had nothing missed, the same number as Patram alone; PaddleOCR had 11.
+
+<a id="by-kind-of-fact"></a>
+
+| Final test, right by kind of fact | Dates, times (65) | Amounts (13) | Phone, e-mail, web (47) | Reference and other numbers (106) | Names, other text (151) |
+|---|---|---|---|---|---|
+| Notice Reader | 64 | 9 | 43 | 99 | 142 |
+| Patram 1.5 alone | 64 | 13 | 43 | 100 | 141 |
+| PaddleOCR, plain text | 55 | 12 | 45 | 100 | 140 |
+| Tesseract | 57 | 12 | 41 | 92 | 130 |
+| PP-StructureV3 | 46 | 9 | 23 | 69 | 106 |
+
+  Our four missed amounts are all on the page that crashed (x22). The kinds were sorted after the test. Phase 4 by kind: `python phase7/by_field.py`.
 - **Main test in Phase 4 (40 notices, 34 from CBSE), with an earlier version of the app:**
 
 | | Facts (315) | Table rows (88) | Titles as headings (22) | Seconds a page |
@@ -101,6 +125,7 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Docling + EasyOCR | 231 | 29 | 5 | 4.7 |
 
   An earlier version of this table gave Patram alone 292 facts. That run was held back by a shortcut of ours, which the app no longer uses ([correction](phase7/RESULTS.md)).
+- **How soon does a listener hear the answer?** A calculation at 180 words a minute, not a test with people. For the 24 questions about a date, time or fee, by the shortest way through each page, the median is 33 s with our page, 49 s with Patram alone, 47 s with PaddleOCR text and 31 s with PP-StructureV3, which however lacks 14 of all 75 answers (ours lacks one). For contacts and places there is little or no gain over Patram alone, and hearing our whole page takes longer (172 s against 113 s). The layout was improved because of this measurement, so these pages were not new to it ([details](phase8/RESULTS.md)).
 - **Smaller tests of earlier versions:** 12 fresh CBSE notices, 73 of 73 facts and 19 of 19 rows, a small and easy set. Five new documents from other bodies, 41 of 46 facts.
 - **Public benchmark, 100 PubTabNet tables, also with an earlier version:** TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. "Patram alone" here still used our old shortcut; without it, it may do better.
 - **Speed and memory** (final test, one Tesla T4 for each copy of the app, 4-bit): mean 92.8 s a page, median 84.5 s, about 0.65 pages a minute. Patram used up to 8.6 GB and PaddleOCR up to 5.6 GB.
@@ -115,14 +140,27 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Table rows right, the same 29 pages (of 82) | 77 | 77 |
 | Seconds a page, the same 29 pages | 57 | 47 |
 
-  So 4-bit reads as accurately and a little faster, but got stuck far more often. The app has since dropped that shortcut and runs in 4-bit; on the 30 final-test pages it got stuck on one (x22), and the second try then read it. We have not run today's app in half precision, so we cannot compare the two there.
+  So 4-bit reads as accurately and a little faster, but got stuck far more often. The app has since dropped that shortcut and runs in 4-bit; on the 30 final-test pages it got stuck on one (x22), and the second try then read it. 
+- **Today's app in both precisions**, on the same 30 pages of the final test (seen before, so not a test score):
+
+| | Half precision, two T4 | 4-bit, one T4 |
+|---|---|---|
+| Facts right (of 382) | 373 | 371 |
+| Table rows right (of 38) | 35 | 35 |
+| Titles as headings (of 30) | 21 | 23 |
+| Seconds a page, mean / median | 112.2 / 77.8 | 106.1 / 69.0 |
+
+  The accuracy is level, and 4-bit needs one GPU instead of two. Before its last repair, 4-bit had 353 facts: the 18 others are all on one dense poster, which half precision read at once ([details](phase8/RESULTS.md)).
 - **Cost:** about $9 per 1,000 pages, counting only the GPU at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour per T4 (read on 24 December 2026).
 - **Automatic accessibility check** (axe-core, WCAG 2.1 A and AA): no violations on the pages of the 40-notice test or the app. That does not prove the pages are usable.
+- **Does Patram say so when a value is not on the page?** We painted over 30 dates, times and fees and asked for them. In 25 cases it answered "Not stated", in 3 it gave another value from the page, and in 2 it still gave the printed one.
+- **Tried and left out: JSON fields** (issue date, last date, time, fee, phone, website). On 17 new CBSE notices all 54 values shown were right, but on the 30 varied notices of the final test 7 of 15 last dates were wrong. A wrong deadline is too harmful ([details](phase8/RESULTS.md)).
 - **Tried and removed:** a list of key facts (last date, fee, contact and so on) at the top of each page. In the final test 19 of the 157 answers shown as certain were wrong, so we took it out.
 
 ## Limits
 - **Mistakes can go unnoticed.** In the final test, 12 facts were missed on pages that were read and had no fault of ours. A warning named only one of them. Most are a misread letter or a missing line; none is a wrong date or amount. In the 40-page test, 5 of 11 misses had no warning. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
 - **Text can still be left out.** When we removed pieces of text ourselves, the app noticed 96% or more of those with 20 words or more, but only 22% of lines with up to 3 words and 14% of single table cells. Those pages had been seen before. In the final test the check won back 5 facts, but missed most of a lost table column and part of a letterhead.
+- **Dense posters are the hardest.** On one conference poster (x02) a tiny change in the picture made Patram read only the headings, and 18 of 27 facts were lost, with a warning. The app now reads such a page again in two halves and got all 27, but it takes almost 7 minutes, and we have seen this repair work on one poster only ([details](phase8/RESULTS.md)).
 - **Some pages are very slow.** One dense fee table takes about 7 minutes, because Patram gets stuck on it before the second try succeeds.
 - English and mixed-English pages. Hindi words are not double-checked. On the one Hindi page we scored, all 11 facts were right, but one ordinary word was misread twice. Handwriting is not read reliably.
 - The final test has only 38 table rows, so a few rows change the result a lot. The answer keys were written by one person and checked by nobody else.
