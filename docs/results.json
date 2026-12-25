@@ -1,5 +1,5 @@
 {
- "note": "Our final test: 30 new notices from 15 issuers, none from CBSE. The code and the answers were locked before any tool read the pages. The reading is Patram's own, and our code does not make it more accurate. In this test we kept fewer table rows than Patram alone, because of two faults of ours, which have since been repaired. What we add is headings, warnings on doubtful values and less waiting. No blind person has tested it yet.",
+ "note": "Our final test: 30 new notices from 15 issuers, none from CBSE. The code and the answers were locked before any tool read the pages. The reading is Patram's own, and our code does not make it more accurate. In this test we kept fewer table rows than Patram alone, because of two faults of ours, which have since been repaired. What we add is headings, warnings on doubtful values and less waiting. By our calculation, not a test with people, a listener reaches a date, time or fee after 33 seconds with our page, against 49 with Patram alone (the middle value of 24 questions, on pages we had seen). No blind person has tested it yet.",
  "head": [
   "Tool",
   "Facts right, of 382",
