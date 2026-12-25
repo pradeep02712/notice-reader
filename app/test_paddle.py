@@ -15,6 +15,24 @@ with tempfile.TemporaryDirectory() as t:
         w.write_text(slow); p = reader.Paddle(); p.warm(); s = time.time(); assert p.text(im, **kw) is None and time.time() - s < 5 and p.p is None and p.off
     os.environ["NOTICE_PADDLE_PYTHON"] = "/no/such/python"; p = reader.Paddle(); assert p.text(im) is None and p.off
     os.environ.pop("NOTICE_PADDLE_PYTHON")
+    # the GPU is full: PaddleOCR is closed and the same request is made once more; a second failure, or any other fault, is passed on
+    os.environ["NOTICE_PADDLE_PYTHON"] = sys.executable; w.write_text("import sys,json\nprint(json.dumps({'ready': True}), flush=True)\nfor l in sys.stdin: print(json.dumps({'text': 'ok'}), flush=True)")
+    import types; keep = reader.PADDLE; reader.PADDLE = reader.Paddle(); freed = []
+    class Fake(reader.Patram):
+        def __init__(s, faults): s.faults, s.torch = list(faults), types.SimpleNamespace(cuda=types.SimpleNamespace(empty_cache=lambda: freed.append(1)))
+        def _once(s, *a):
+            if s.faults: raise RuntimeError(s.faults.pop(0))
+            return "read", False
+    full = "CUDA out of memory. Tried to allocate 44.00 MiB"; assert reader.PADDLE.text(im) == "ok"; old = reader.PADDLE.p
+    assert Fake([full])._run(im, "", 1) == ("read", False) and freed == [1, 1] and old.poll() is not None and reader.PADDLE.p is None and not reader.PADDLE.off
+    assert reader.PADDLE.text(im) == "ok" and reader.PADDLE.p is not old          # it starts again for the next page
+    for faults in ([full, full], ["another fault"]):
+        try: Fake(faults)._run(im, "", 1); raise SystemExit("the fault was hidden")
+        except RuntimeError: pass
+    # PaddleOCR itself finds the GPU full: it is left out on that page only, and for good after the fourth time
+    w.write_text("import sys,json\nprint(json.dumps({'ready': True}), flush=True)\nfor l in sys.stdin: print(json.dumps({'error': 'MemoryError: ResourceExhaustedError'}), flush=True)"); reader.PADDLE.stop(); p = reader.PADDLE = reader.Paddle()
+    for k in range(4): assert p.text(im) is None and p.off == (k == 3) and p.p is None
+    reader.PADDLE.stop(); reader.PADDLE = keep; os.environ.pop("NOTICE_PADDLE_PYTHON")
 print("PADDLE FALLBACK PASSED"); reader.HERE = here
 if real: os.environ["NOTICE_PADDLE_PYTHON"] = real
 p = reader.Paddle()

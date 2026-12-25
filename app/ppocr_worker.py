@@ -18,6 +18,11 @@ if __name__ == "__main__":
         M = PaddleOCR(lang="en", use_doc_orientation_classify=False, use_doc_unwarping=False, use_textline_orientation=False, enable_mkldnn=False)
         say({"ready": True})
     except Exception as e: say({"error": f"{type(e).__name__}: {e}"}); raise SystemExit(1)
+    def give_back():
+        """Lets Patram have the GPU memory that is not in use between two pages."""
+        try: import paddle; paddle.device.cuda.empty_cache()
+        except Exception: pass
     for l in sys.stdin:
         try: r = next(iter(M.predict(json.loads(l)))); say({"text": lines([(x, [int(v) for v in b]) for x, b in zip(r["rec_texts"], r["rec_boxes"].tolist() if len(r["rec_texts"]) else [])])})
         except Exception as e: say({"error": f"{type(e).__name__}: {e}"})
+        give_back()
