@@ -1,0 +1,104 @@
+{
+ "y01": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/LOC_Reminder_2_17092024.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "913769245540730bce0451379fa6caa558309e61c7d3babaf36fd200ab99daec"
+ },
+ "y02": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/SCHOLORSHIP_23052025.pdf",
+  "page": 1,
+  "of": 3,
+  "sha256": "45b53bf01e2e49b161cee6c6829ce8f10e81aa0c574eff0f6825f545f4d1fbe1"
+ },
+ "y03": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Extension_dates_Practical_exam_2024_07032024.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "067c0e0b4cb409622a803876419a95c0caddc5435262bd6906201aa502d926c3"
+ },
+ "y04": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Online_portal_exemptions_facilities_CWSN_19012024.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "00d0edd8c33e5c9e42452892a5db505d78b666e0d01689810426946f87fb9f3a"
+ },
+ "y05": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Guidelines_Private_Candidate_Practical_Examination_02022024.pdf",
+  "page": 1,
+  "of": 3,
+  "sha256": "b2f602dcdebf926207f98ffc67336d86e92f91da5e024e7bb4b3d0c36db80a91"
+ },
+ "y06": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Reminder_3_filling_accurate_LOC_25092024.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "302a2433c4260c83f0889c6dfd7a15d7d04fe8f3681ca417f2085d794d18ec26"
+ },
+ "y07": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Practical_Guidelines_Compartment_2023_27062023.pdf",
+  "page": 1,
+  "of": 3,
+  "sha256": "ffcb64be6a01dac2da773a9d7509dfc1f68b691ec8e01638e9274e2c553c7b84"
+ },
+ "y08": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Online_submission_List_Candidates_Supplementary_Examination_X_XII_Private_Candidate_31052023.pdf",
+  "page": 1,
+  "of": 12,
+  "sha256": "9e6037841458bcba884697865efb4c2c92fa4974620dcfa10af2cd9963fc134f"
+ },
+ "y09": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/SUBMISSION_FORMS_PRIVATE_X_2627_07102026.pdf",
+  "page": 1,
+  "of": 15,
+  "sha256": "a900c4d2ebc2534c4ce15b6ab2a75b41a3f801e602009c5e3358df7c29f500fb"
+ },
+ "y10": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Reminder_1_for_OSM_practice_run_18022026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "d4e64db5bbe2be89aae6fe91cac06c82d9d99709de604f40cc7e454471c07696"
+ },
+ "y11": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Submission_LOC_XII_2026_West_Asia_15092026.pdf",
+  "page": 1,
+  "of": 4,
+  "sha256": "d9aa8ee03f8bcf6f87a9c98e3e46546802792093cbce4d59c73fdab3580ef7fe"
+ },
+ "y12": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Notification_0001_Aff_24072026.pdf",
+  "page": 1,
+  "of": 2,
+  "sha256": "1515c47cb34a89906427f1cb214cbc2d3c2205cc46c86e7e5cda061205dc7c35"
+ },
+ "y13": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Launching_IPS_Remuneratio_Centre_Spot_Evaluation_19092025.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "b4c760595f2aa5e71c5e06b64d024902227fb450ace131d903736442cda75555"
+ },
+ "y14": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Extension_Last_Date_LOC_Regular_Students_XII_Supplementary_2026_07072026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "22000ecf5e164ef0e68260aca795f1feddffc6b2a16f34c345e943bf4cf1ab56"
+ },
+ "y15": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Online_Portal_CWSN_2026_03092025_UPD.pdf",
+  "page": 1,
+  "of": 12,
+  "sha256": "fbed91a4a9fca6e1205866b747aebb206a07a65ee53aa37799dc6686a2dedd7e"
+ },
+ "y16": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/SUBMISSION_EXAMINATION_FORMS_PRIVATE_CLASS_XII_2526_08092025.pdf",
+  "page": 1,
+  "of": 17,
+  "sha256": "8e100967661972c92169b64f8499a17b66a03658898a590fa20ff98d8b80ee01"
+ },
+ "y17": {
+  "url": "https://www.cbse.gov.in/cbsenew/documents/Circular_3_Pricnipals_Middle_East_Regions_05032026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "daabe405e06ec05880211cf5aad54b3c4089fde746bb99d63111f6013c306650"
+ }
+}

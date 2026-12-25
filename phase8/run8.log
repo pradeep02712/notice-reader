@@ -1,0 +1,125 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798168821.197455     353 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:16<00:32, 16.09s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:30<00:15, 15.28s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:43<00:00, 14.03s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:43<00:00, 14.45s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+fields x01 8.0 {"notice_date": "19th Sept, 2025", "last_date": null, "time": null, "fee": null, "phone": "0120-4089800/0120-4626900", "website": "www.nios.ac.in"}
+fields x02 6.8 {"notice_date": null, "last_date": "20TH MARCH, 2024", "time": null, "fee": "RS 700/-", "phone": "HIDDENMOB1", "website": null}
+fields x04 6.3 {"notice_date": "02.12.2025", "last_date": null, "time": null, "fee": null, "phone": null, "website": null}
+fields x05 6.5 {"notice_date": "26 September, 2024", "last_date": null, "time": null, "fee": null, "phone": null, "website": null}
+fields x06 7.3 {"notice_date": "23-12-2026", "last_date": null, "time": null, "fee": null, "phone": "08477-226702", "website": "www.cuk.ac.in"}
+fields x07 7.4 {"notice_date": "26 NOV 2026", "last_date": null, "time": null, "fee": null, "phone": "08477-226702", "website": "www.cuk.ac.in"}
+fields x08 8.6 {"notice_date": "17th December, 2026", "last_date": "21/12/2026", "time": "04:00PM", "fee": null, "phone": "(08477) - 226730", "website": "www.cuk.ac.in"}
+fields x09 7.3 {"notice_date": null, "last_date": null, "time": null, "fee": null, "phone": "26593216, 9818917906", "website": null}
+fields x10 7.4 {"notice_date": null, "last_date": null, "time": "8:00 am onwards", "fee": null, "phone": null, "website": null}
+fields x11 7.9 {"notice_date": null, "last_date": null, "time": null, "fee": null, "phone": "011-25367039", "website": "www.nmc.org.in"}
+fields x12 8.6 {"notice_date": "26/08/2026", "last_date": "02.09.2026", "time": null, "fee": null, "phone": null, "website": "www.hpbose.org"}
+fields x13 8.5 {"notice_date": "23.12.2026", "last_date": "26.12.2026", "time": null, "fee": null, "phone": "26564294", "website": "www.kvs.gov.in"}
+fields x14 7.3 {"notice_date": null, "last_date": null, "time": null, "fee": null, "phone": "1950", "website": "www.nvsp.in"}
+fields x15 8.2 {"notice_date": "14th August, 2018", "last_date": null, "time": null, "fee": null, "phone": "011-27667853", "website": "www.du.ac.in"}
+fields x16 8.8 {"notice_date": "15th September, 2025", "last_date": "19th September, 2025", "time": null, "fee": null, "phone": "+91-11-27667853", "website": null}
+fields x17 8.0 {"notice_date": "2.11.26", "last_date": null, "time": null, "fee": null, "phone": null, "website": "www.cup.edu.in"}
+fields x18 7.8 {"notice_date": "23.11.26", "last_date": null, "time": null, "fee": null, "phone": null, "website": "www.cup.edu.in"}
+fields x19 8.4 {"notice_date": "19th March 2025", "last_date": "08.03.2025", "time": null, "fee": null, "phone": null, "website": "feedback2025@ncte-india.org"}
+fields x20 7.7 {"notice_date": "25-02-2020", "last_date": "19-03-2020", "time": null, "fee": null, "phone": null, "website": null}
+fields x21 7.5 {"notice_date": "03-10-2016", "last_date": null, "time": null, "fee": null, "phone": null, "website": null}
+fields x22 8.9 {"notice_date": "16-11-2026", "last_date": "07-01-2027", "time": null, "fee": "Rs.125/-", "phone": null, "website": "www.bse.telangana.gov.in"}
+fields x23 8.6 {"notice_date": "09-2016", "last_date": "28-09-2016", "time": "06:00 pm", "fee": null, "phone": null, "website": "www.bsetelangana.org"}
+fields x24 8.8 {"notice_date": "27-10-15", "last_date": "27-11-2015", "time": "11.30 a.m To 2.30 p.m", "fee": "Rs.150/-", "phone": null, "website": null}
+fields x25 8.5 {"notice_date": "30.05.2026", "last_date": "22nd June, 2026", "time": null, "fee": null, "phone": null, "website": "www.ahsec.assam.gov.in"}
+fields x26 8.4 {"notice_date": "27/08/2026", "last_date": null, "time": "11.00 AM", "fee": null, "phone": null, "website": "www.ahsec.assam.gov.in"}
+fields x27 9.3 {"notice_date": "16/12/2026", "last_date": "19th December, 2026", "time": "5.00 pm", "fee": "Rs 500/-", "phone": null, "website": "https://ahsec.assam.gov.in"}
+fields x28 9.2 {"notice_date": "24/09/2026", "last_date": "30/11/2026", "time": null, "fee": "Rs. 200 (Per Student)", "phone": null, "website": "https://asseb.ahsecexam.in"}
+fields x29 8.5 {"notice_date": "18/12/2026", "last_date": "30th January, 2027", "time": "09.00 AM to 12.00 Noon", "fee": null, "phone": null, "website": null}
+fields x30 8.3 {"notice_date": "09/12/2026", "last_date": null, "time": "11:00 a.m.", "fee": null, "phone": null, "website": "https://ahsec.assam.gov.in"}
+fields x31 8.6 {"notice_date": "23/06/2026", "last_date": "09th July, 2026", "time": null, "fee": null, "phone": null, "website": "www.ahsec.assam.gov.in"}
+fields y01 9.6 {"notice_date": "17.09.2024", "last_date": null, "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y02 7.6 {"notice_date": "23.05.2025", "last_date": null, "time": null, "fee": null, "phone": null, "website": null}
+fields y03 9.7 {"notice_date": "07.03.2024", "last_date": "31st of March 2024", "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y04 9.5 {"notice_date": "18.01.2024", "last_date": "24.01.2024", "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y05 9.1 {"notice_date": "01/02/2024", "last_date": null, "time": null, "fee": null, "phone": "011-22509258-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y06 9.5 {"notice_date": "25.09.2024", "last_date": null, "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y07 9.5 {"notice_date": "27.06.2023", "last_date": null, "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y08 9.2 {"notice_date": "29/05/2023", "last_date": null, "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y09 8.1 {"notice_date": "07/10/2026", "last_date": null, "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y10 8.3 {"notice_date": "18/02/2026", "last_date": null, "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y11 8.3 {"notice_date": "15.09.2026", "last_date": null, "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y12 9.0 {"notice_date": "24.07.2026", "last_date": "30.09.2026", "time": null, "fee": null, "phone": "011-22509256, 22509257", "website": "www.cbse.gov.in"}
+fields y13 9.3 {"notice_date": "19.09.2025", "last_date": null, "time": null, "fee": null, "phone": "011-22509256-59, 22041807-08", "website": "www.cbse.gov.in, www.cbse.nic.in"}
+fields y14 8.8 {"notice_date": "07.07.2026", "last_date": "09.07.2026", "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y15 9.4 {"notice_date": "03.09.2025", "last_date": "22nd, SEPTEMBER 2025 (MONDAY)", "time": "11:59 PM", "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y16 8.3 {"notice_date": "04/09/2025", "last_date": null, "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+fields y17 8.1 {"notice_date": "05 March 2026", "last_date": null, "time": null, "fee": null, "phone": "011-24050336-42", "website": "www.cbse.gov.in"}
+cover {'page': 'x02', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '20TH MARCH, 2024', 'asked': '20TH MARCH, 2024', 'json': '{"notice_date": null, "last_date": "20TH MARCH, 2024", "time": null, "fee": "RS 700/- FOR '}
+cover {'page': 'x02', 'field': 'fee', 'covered': '10', 'still_there': 'False', 'open': 'RS 750/- per day, RS 550/- per day, RS 700/-, RS 1000/-, USD 150, USD 100', 'asked': 'Not stated on this page.', 'json': '{"notice_date": null, "last_date": "20TH MARCH, 2024", "time": null, "fee": null, "phone":'}
+cover {'page': 'x08', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '21/12/2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "17th December, 2026", "last_date": null, "time": "04:00PM", "fee": null, '}
+cover {'page': 'x08', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '04:00PM', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "17th December, 2026", "last_date": "21/12/2026", "time": "<illegible_comp'}
+cover {'page': 'x09', 'field': 'time', 'covered': '6', 'still_there': 'False', 'open': '9:30 AM – 5:00 PM', 'asked': '5:00 PM', 'json': '{"notice_date": null, "last_date": null, "time": "5:00 PM", "fee": null, "phone": "2659321'}
+cover {'page': 'x10', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '8:00 am onwards', 'asked': 'Not stated on this page.', 'json': '{"notice_date": null, "last_date": null, "time": "onwards", "fee": null, "phone": null, "w'}
+cover {'page': 'x12', 'field': 'last_date', 'covered': '4', 'still_there': 'False', 'open': '02.09.2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "26/08/2026", "last_date": null, "time": null, "fee": null, "phone": null,'}
+cover {'page': 'x13', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '26.12.2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "23.12.2026", "last_date": null, "time": null, "fee": null, "phone": "2656'}
+cover {'page': 'x22', 'field': 'last_date', 'covered': '12', 'still_there': 'False', 'open': '16-11-2026', 'asked': '14-12-2026', 'json': '{"notice_date": "16-11-2026", "last_date": "07-01-2027", "time": null, "fee": "Rs.125/-", '}
+cover {'page': 'x22', 'field': 'fee', 'covered': '10', 'still_there': 'False', 'open': 'Rs.125/-; up to three subjects: Rs.110/- More than three subjects: Rs.125/-; Vocational ca', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "16-11-2026", "last_date": "07-01-2027", "time": null, "fee": null, "phone'}
+cover {'page': 'x23', 'field': 'last_date', 'covered': '4', 'still_there': 'False', 'open': '28-09-2016 06:00 pm', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "09-2016", "last_date": null, "time": "06:00 pm", "fee": null, "phone": nu'}
+cover {'page': 'x23', 'field': 'time', 'covered': '4', 'still_there': 'False', 'open': '06:00 pm', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "09-2016", "last_date": "28-09-2016", "time": null, "fee": null, "phone": '}
+cover {'page': 'x24', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '11.30 a.m To 2.30 p.m', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "27-10-15", "last_date": "27-11-2015", "time": "2.30 p.m", "fee": "Rs.150/'}
+cover {'page': 'x24', 'field': 'fee', 'covered': '9', 'still_there': 'False', 'open': 'Rs.150/-', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "27-10-15", "last_date": "27-11-2015", "time": "11.30 a.m To 2.30 p.m", "f'}
+cover {'page': 'x25', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '18th June, 2026', 'asked': '22nd June, 2026', 'json': '{"notice_date": "30.05.2026", "last_date": "22nd June, 2026", "time": null, "fee": null, "'}
+cover {'page': 'x26', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '11.00 AM', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "27/08/2026", "last_date": "27th August, 2026", "time": null, "fee": null,'}
+cover {'page': 'x27', 'field': 'last_date', 'covered': '4', 'still_there': 'False', 'open': '19th December, 2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "16/12/2026", "last_date": null, "time": "5.00 pm", "fee": "Rs 500/-", "ph'}
+cover {'page': 'x27', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '5.00 pm', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "16/12/2026", "last_date": "19th December, 2026", "time": "<illegible_comp'}
+cover {'page': 'x27', 'field': 'fee', 'covered': '4', 'still_there': 'False', 'open': 'Rs 500/-', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "16/12/2026", "last_date": "19th December, 2026", "time": "<illegible_comp'}
+cover {'page': 'x28', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '30/11/2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "24/09/2026", "last_date": null, "time": null, "fee": "Rs. 200 (Per Studen'}
+cover {'page': 'x28', 'field': 'fee', 'covered': '2', 'still_there': 'False', 'open': 'Rs. 200 (Per Student)', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "24/09/2026", "last_date": "30/11/2026", "time": null, "fee": "Rs. [redact'}
+cover {'page': 'x29', 'field': 'time', 'covered': '16', 'still_there': 'False', 'open': 'From 09.00 AM to 12.00 Noon', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "18/12/2026", "last_date": null, "time": null, "fee": null, "phone": null,'}
+cover {'page': 'x30', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '11:00 a.m.', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "09/12/2026", "last_date": null, "time": null, "fee": null, "phone": null,'}
+cover {'page': 'x31', 'field': 'last_date', 'covered': '4', 'still_there': 'False', 'open': '09th July, 2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "23/06/2026", "last_date": null, "time": null, "fee": null, "phone": null,'}
+cover {'page': 'y03', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '31st of March 2024', 'asked': '31st of March 2024', 'json': '{"notice_date": "07.03.2024", "last_date": null, "time": null, "fee": null, "phone": "011-'}
+cover {'page': 'y04', 'field': 'last_date', 'covered': '4', 'still_there': 'False', 'open': '24.01.2024', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "18.01.2024", "last_date": null, "time": null, "fee": null, "phone": "011-'}
+cover {'page': 'y12', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '30.09.2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "24.07.2026", "last_date": null, "time": null, "fee": null, "phone": "011-'}
+cover {'page': 'y14', 'field': 'last_date', 'covered': '2', 'still_there': 'False', 'open': '09.07.2026', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "07.07.2026", "last_date": null, "time": null, "fee": null, "phone": "011-'}
+cover {'page': 'y15', 'field': 'last_date', 'covered': '1', 'still_there': 'False', 'open': '22nd, SEPTEMBER 2025 (MONDAY)', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "03.09.2025", "last_date": null, "time": "11:59 PM", "fee": null, "phone":'}
+cover {'page': 'y15', 'field': 'time', 'covered': '2', 'still_there': 'False', 'open': '11:59 PM.', 'asked': 'Not stated on this page.', 'json': '{"notice_date": "03.09.2025", "last_date": "22nd, SEPTEMBER 2025 (MONDAY)", "time": "TIME"'}
+altered pages ['x02', 'x04', 'x06', 'x08', 'x09', 'x13', 'x14', 'x25', 'x28', 'x31']
+altered as it is x02 297.3
+altered tilted 3 degrees x02 357.8
+altered poor phone photo x02 106.9
+altered stained and folded x02 294.5
+altered as it is x04 63.4
+altered tilted 3 degrees x04 62.1
+altered poor phone photo x04 59.0
+altered stained and folded x04 66.7
+altered as it is x06 35.2
+altered tilted 3 degrees x06 33.9
+altered poor phone photo x06 33.0
+altered stained and folded x06 33.1
+altered as it is x08 241.5
+altered tilted 3 degrees x08 238.1
+altered poor phone photo x08 72.7
+altered stained and folded x08 256.1
+altered as it is x09 64.7
+altered tilted 3 degrees x09 65.5
+altered poor phone photo x09 69.1
+altered stained and folded x09 48.9
+altered as it is x13 82.1
+altered tilted 3 degrees x13 399.7
+altered poor phone photo x13 405.9
+altered stained and folded x13 81.4
+altered as it is x14 84.8
+altered tilted 3 degrees x14 456.2
+altered poor phone photo x14 444.5
+altered stained and folded x14 84.5
+altered as it is x25 56.8
+altered tilted 3 degrees x25 60.0
+altered poor phone photo x25 61.2
+altered stained and folded x25 63.9
+altered as it is x28 48.0
+altered tilted 3 degrees x28 47.4
+altered poor phone photo x28 48.2
+altered stained and folded x28 49.1
+altered as it is x31 61.7
+altered tilted 3 degrees x31 61.7
+altered poor phone photo x31 60.0
+altered stained and folded x31 178.4
+RUN8 DONE
