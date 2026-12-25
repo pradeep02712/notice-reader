@@ -6,6 +6,7 @@
 Nothing here corrects a date, time or amount. A disagreement is shown to the reader, never silently resolved.
 """
 import difflib, html, re
+import gaps
 from bs4 import BeautifulSoup, Comment, NavigableString
 
 # ---------------------------------------------------------------- values that matter
@@ -303,7 +304,7 @@ def cross_check(blocks, ocr, boxes=(), extra=()):
     if len(ocr) > 1:
         rest = [list(x) for x in left[1:]]
         for k, v, ctx in left[0]:
-            if k not in ("date", "time", "amount"): continue
+            if k not in ("date", "time", "amount", "email address") or (k == "email address" and any(m["kind"] == k and alike(m["value"], v) for m in mine)): continue          # a misread address is marked in its place, not called missing
             hits = [next((y for y in r if y[0] == k and same(k, v, y[1])), None) for r in rest]
             if all(hits):
                 for r, h in zip(rest, hits): r.remove(h)
@@ -474,10 +475,14 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
     for k, v in chk["missing"]: note.append(f"<li>{esc(show(k, v))}: the second reading found this {k} on the scan, but it is missing here.</li>")
     if chk.get("cut"): note.insert(0, "<li>This page was too long to read in one go. Text near the end may be missing.</li>")
     for l in chk.get("left_out", []): note.append(f"<li>This printed line may be missing here: “{esc(l)}”.</li>")
+    lost = [w for w in chk.get("gaps", []) if w not in " ".join(chk.get("left_out", [])).lower()]
+    if lost: note.append("<li>Some printed text is missing here. The second reading saw these words, which are not on this page: " + esc(", ".join(lost[:12])) + ".</li>")
+    if chk.get("repeats"): note.append("<li>A column or a repeated entry may be missing here. The second reading saw these words again and again, but this page hardly has them: " + esc(", ".join(chk["repeats"][:12])) + ".</li>")
+    if chk.get("added"): note.append(f'<li><a href="#{pre}added">Some text was left out at first</a>. It was read separately and is at the end of the page, not in its printed place.</li>')
     if hand: note.append(f"<li>{len(hand)} handwritten or unreadable mark{'s' if len(hand) > 1 else ''} left out.</li>")
     for bi, b in enumerate(blocks):
         if b["t"] == "h":
-            lv = min(6, b["level"] + shift); o.append(f'<h{lv}{lang(b["text"])}>{body((bi, None), b["text"])}</h{lv}>')
+            lv = min(6, b["level"] + shift); own = f' id="{pre}added"' if b.get("added") else ""; o.append(f'<h{lv}{own}{lang(b["text"])}>{body((bi, None), b["text"])}</h{lv}>')
             if b["level"] == 1: o[-1] += TITLE_END
         elif b["t"] == "p": o.append("<p>[Handwritten mark, not read]</p>" if b.get("hand") else f'<p{lang(b["text"])}>{body((bi, None), b["text"])}</p>')
         elif b["t"] in ("ul", "ol"): o.append(list_html(b, lambda i: body((bi, i), b["items"][i])))
@@ -511,7 +516,7 @@ def check_box(chks, notes, images, hindi):
     """The first thing a reader needs: what was double-checked and what was not. notes: [(page label or "", [li])]"""
     n = sum(len(x) for _, x in notes); done, tot = sum(c["confirmed"] for c in chks), sum(c["checked"] for c in chks); none = [c for c in chks if not c["second_reading"]]
     if len(none) == len(chks): head = "No second reading was available, so nothing on this page has been double-checked."
-    else: head = f"{done} of {tot} dates, times, amounts, numbers and email addresses matched a second reading of the scan." + (" Other text may be missing too." if any(c["missing"] or c.get("left_out") or c.get("cut") for c in chks) else " This check cannot see text that was left out.") + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "") + (" Please confirm these before you rely on them:" if n else "")
+    else: head = f"{done} of {tot} dates, times, amounts, numbers and email addresses matched a second reading of the scan." + (" Other text may be missing too." if any(c["missing"] or c.get("left_out") or c.get("gaps") or c.get("repeats") or c.get("cut") for c in chks) else " A short line or a table cell can still be left out without a warning.") + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "") + (" Please confirm these before you rely on them:" if n else "")
     lst = "".join((f"<h3>{esc(l)}</h3>" if l else "") + f"<ul>{''.join(x)}</ul>" for l, x in notes if x)
     return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p>{lst}' + (f"<p>{images} logo{'s' if images > 1 else ''} or signature image{'s' if images > 1 else ''} not described.</p>" if images else "") + ("<p>Hindi text was not double-checked.</p>" if hindi else "") + "</section>"
 def shell(name, body, lang="en-IN"):
@@ -539,7 +544,8 @@ def render_document(pages, title=None):
     nav = '<nav aria-label="Pages"><ul>' + "".join(f'<li><a href="#p{n}">Page {n}</a></li>' for n in range(1, len(pages) + 1)) + "</ul></nav>"
     return shell(name, f"<h1>{esc(name)}</h1>\n{box}\n{nav}\n" + "\n".join(out))
 
-def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=()):
+def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), added=""):
+    """added: HTML of text that Patram left out at first and read when asked for it alone. It goes under its own heading at the end."""
     ocr = list(ocr); blocks, images = to_blocks(patram_html)
     joined = fix_spacing(blocks, ocr); list_marks(blocks, ocr)
     for b in blocks:
@@ -547,7 +553,9 @@ def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=()):
     hand = handwriting(blocks, ocr); add_headings(blocks)
     for b in blocks:
         if b.get("hand") and b["t"] == "h": b["t"] = "p"
+    if added: blocks += [{"t": "h", "level": 2, "text": "Text that was left out at first", "added": True}] + to_blocks(added)[0]
     skip = {i for i, b in enumerate(blocks) if b.get("hand")}
     chk = cross_check([dict(b, text="") if i in skip else b for i, b in enumerate(blocks)], ocr, boxes, extra)
-    chk.update(cut=cut, left_out=left_out(blocks, ocr))
+    chk.update(cut=cut, left_out=left_out(blocks, ocr), added=bool(added))
+    mine = " ".join(x for _, x in pieces(blocks)); chk["gaps"] = gaps.find_gaps(mine, ocr + list(extra)); chk["repeats"] = gaps.find_repeats(mine, ocr + list(extra))
     return {"html": render(blocks, chk, hand, images, title), "blocks": blocks, "report": dict(chk, handwriting=hand, images=images, rejoined=joined)}
