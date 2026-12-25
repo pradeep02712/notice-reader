@@ -1,6 +1,6 @@
 # Phase 8: the latest version of the app (25 December 2026)
 
-An audit of our own project named these weak points: a lost "not" gave no warning, the text inside a PDF was ignored, results were not shown by kind of fact, the Reading check took too long to listen to, the notebook held an old version of the app, and Patram was only asked to transcribe. This phase works on them. `python evaluate.py` recomputes everything here (parts 10 to 13).
+An audit of our own project named these weak points: a lost "not" gave no warning, the text inside a PDF was ignored, results were not shown by kind of fact, the Reading check took too long to listen to, the notebook held an old version of the app, and Patram was only asked to transcribe. This phase works on them. `python evaluate.py` recomputes everything here (parts 10 to 16).
 
 **The app is no longer the version of the final test.** The test numbers in [phase7/RESULTS.md](../phase7/RESULTS.md) stay as they are.
 
@@ -10,11 +10,13 @@ An audit of our own project named these weak points: a lost "not" gave no warnin
 | | 75 practice pages | 29 pages of the final test |
 |---|---|---|
 | A small word taken out, marked | 185 of 205 (90%) | 46 of 53 (87%) |
-| "not" put in, marked | 306 of 315 (97%) | 104 of 108 (96%) |
-| A sentence from another notice put in, marked | 557 of 600 (93%) | 229 of 232 (99%) |
-| Marks with nothing put in | none | 1, a wrong one: "1) Warangal and 2) Hyderabad." |
+| "not" put in, marked | 306 of 315 (97%) | 103 of 107 (96%) |
+| A sentence from another notice put in, marked | 557 of 600 (93%) | 225 of 232 (97%) |
+| Marks with nothing put in | none | none |
 
-The rules were made on the practice pages. The other pages had been seen before, though not for this check. Mistakes we put in ourselves are easier to catch than real ones. In the public repository the script gives 225 instead of 229 for the last row of the final test, because some officials' contacts are hidden there and the random choice of sentences changes with the text. One listening time also differs by a second.
+**Correction.** An earlier version of this table had one mark on an unchanged page, "1) Warangal and 2) Hyderabad.", and called it wrong. It was right: these words are partly crossed out on the scan. The page now says so in another way (section 10), which also moved two other numbers of the last column slightly.
+
+The rules were made on the practice pages. The other pages had been seen before, though not for this check. Mistakes we put in ourselves are easier to catch than real ones. In the public repository the script gives 227 instead of 225 for the invented sentences of the final test, because some officials' contacts are hidden there and the random choice of sentences changes with the text. One listening time also differs by a second.
 
 **Text inside a PDF.** If a PDF has real, readable text, that text now counts as a second reading. If one picture covers most of the page, the text is a scanner's own hidden OCR, and it may confirm a value but never raise a doubt. Text in old Hindi fonts, which comes out as nonsense, is not used.
 
@@ -117,15 +119,43 @@ The 30 pages of the final test, as JPEG copies, through `phase5/live.py --set ph
 |---|---|---|---|---|
 | Half precision, two T4 (before the two halves were added) | 373 | 35 | 21 | 112.2 / 77.8 |
 | 4-bit, one T4, before the two halves were added | 353 | 35 | 23 | 96.8 / 64.7 |
-| **4-bit, one T4, today's app** | 371 | 35 | 23 | 106.1 / 69.0 |
+| 4-bit, one T4, before section 10 | 371 | 35 | 23 | 106.1 / 69.0 |
+| **4-bit, one T4, today's app** | 371 | 35 | 24 | 104.7 / 68.4 |
 
 - Accuracy is level. Half precision read the poster at once and needed no repair.
-- In the last run 29 of the 30 pages came out exactly as in the run before; only x02 changed.
+- With the two halves added, 29 of the 30 pages came out exactly as in the run before; only x02 changed. With the changes of section 10, 26 came out the same. The four others are x08 and x09 (two real misreadings now marked), x24 (crossed-out words announced) and x29 (dates like "April 02, 2027" recognised).
 
 ## 9. The notebook
 The cells of [notice_reader.ipynb](../notice_reader.ipynb) ran on Kaggle with our own copy of the files in place of the download from GitHub. A two-page notice took 98 seconds. The optional last cell was run on two pages.
 
 **A failed run.** In the first run the notebook still held 6.8 GB of the first GPU when it started the 30 pages. Every page ran out of memory, so those two results were thrown away and the runs made again. The last cell of the notebook had the same fault; it now uses the second GPU.
+
+## 10. A second audit: changed words and crossed-out words
+After publishing, we attacked the app again and found two holes.
+
+**Another word than the printed one.** "May" for "must", "Sunday" for "Saturday" or "twenty" for "thirty" got almost no warning. Now a word is marked when at least two second readings have one and the same other real word in its place and none has ours. A weekday that does not fit its date is marked too, and dates written like "April 02, 2027" now count as dates. We changed one word at a time in saved readings (`python phase8/planted_words.py`):
+
+| Marked | 75 practice pages | 29 pages of the final test |
+|---|---|---|
+| must, shall, may, should | 112 of 127 | 26 of 27 |
+| Weekday | 34 of 35 | 11 of 11 |
+| Number in words | 28 of 31 | 10 of 12 |
+| Class or number in Roman numerals | 59 of 118 | **4 of 44** |
+| Opposites (first/last, all/some, open/closed ...) | 144 of 169 | 66 of 78 |
+| and / or | 207 of 232 | 76 of 86 |
+| **All** | 584 of 712 (82%) | 193 of 258 (75%) |
+| Marks with nothing changed | none | 2, both right |
+
+- The two marks on unchanged pages are real misreadings that had no warning before: "except" where the notice prints "expect" (x09), and "slit" for "silt" (x08).
+- Roman numerals stay weak, because OCR often reads "II" as "Il".
+- The rule was made on the practice pages. One condition was added after a first look at the final pages, where it had put three wrong marks. The audit had also used those pages. So this is a check of the repair, not a test on new pages.
+- In the final test's saved readings the facts and rows right stay the same.
+
+**Crossed-out words.** On x24 somebody crossed out "the following places 1) Warangal and 2)" with a pen, so the exam is held in Hyderabad only. Patram had marked these words as crossed out in the final test. Our engine threw that mark away and showed Warangal as a valid place. Now the page says "crossed out by hand on the scan" around the words and lists them among the things to confirm. Patram's mark is not exact: it also covers "Hyderabad".
+
+- **Patram mostly does not mark them while reading.** We drew a shaky pen line through 3 to 5 printed words on 19 pages. It marked the right words on 1. When it does not, the page says nothing.
+- **Asked directly, it does much better, but not well enough for the rule we had fixed.** We asked it to copy only the crossed-out words (`phase8/crossed.py`, `python phase8/score_crossed.py`). It named them on 13 of the 19 pages, and on x24 it answered "Warangal". On 46 other pages, with no line drawn, it made one false claim: a word that a signature touches. The rule asked for at least 14 found and at most 1 false claim, so the question is not in the app. We had planned 20 drawn pages; one had no line of print that suited the drawing program. Lines drawn by a program are not real pen marks.
+- We tried to find pen lines in the picture itself. The line on top of Hindi letters looks the same, and most letterheads were marked, so we dropped it.
 
 ## Limits
 - The new notices are 17 first pages, all from CBSE. One person read the key by eye, with an AI assistant.

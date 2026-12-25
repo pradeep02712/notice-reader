@@ -1,41 +1,41 @@
 WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
-I0000 00:00:1798201783.619956     200 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+I0000 00:00:1798212220.204281     198 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
 Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
 `torch_dtype` is deprecated! Use `dtype` instead!
-Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:44<01:29, 44.76s/it]Fetching 3 files:  67%|██████▋   | 2/3 [01:05<00:30, 30.47s/it]Fetching 3 files: 100%|██████████| 3/3 [01:05<00:00, 21.74s/it]
-Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:16<00:33, 16.64s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:32<00:16, 16.27s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:49<00:00, 16.32s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:49<00:00, 16.34s/it]
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:51<01:42, 51.05s/it]Fetching 3 files:  67%|██████▋   | 2/3 [01:03<00:28, 28.39s/it]Fetching 3 files: 100%|██████████| 3/3 [01:03<00:00, 21.19s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:17<00:35, 17.54s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:33<00:16, 16.69s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:54<00:00, 18.43s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:54<00:00, 18.05s/it]
 The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
-x01 61.8 s
-x02 402.9 s
-x04 64.8 s
-x05 174.6 s
-x06 34.6 s
-x07 69.8 s
-x08 240.0 s
-x09 63.9 s
-x10 20.5 s
-x11 48.5 s
-x12 50.5 s
-x13 80.5 s
-x14 83.0 s
-x15 123.1 s
-x16 37.1 s
-x17 74.8 s
-x18 238.3 s
-x19 68.2 s
-x20 39.1 s
-x21 74.7 s
-x22 424.9 s
-x23 163.9 s
-x24 84.6 s
-x25 56.3 s
-x26 31.5 s
-x27 53.5 s
-x28 47.1 s
-x29 115.4 s
-x30 94.0 s
-x31 60.6 s
-pages 30  facts 371/382  rows 35/38  titles 23/30  s/page mean 106.1 median 69.0
+x01 59.6 s
+x02 416.0 s
+x04 65.9 s
+x05 174.4 s
+x06 34.0 s
+x07 70.4 s
+x08 236.1 s
+x09 64.4 s
+x10 19.8 s
+x11 49.3 s
+x12 51.0 s
+x13 82.0 s
+x14 82.8 s
+x15 123.5 s
+x16 38.9 s
+x17 73.1 s
+x18 230.8 s
+x19 66.4 s
+x20 38.1 s
+x21 72.5 s
+x22 410.7 s
+x23 158.0 s
+x24 81.7 s
+x25 54.3 s
+x26 30.2 s
+x27 52.0 s
+x28 45.4 s
+x29 111.5 s
+x30 91.0 s
+x31 58.5 s
+pages 30  facts 371/382  rows 35/38  titles 24/30  s/page mean 104.7 median 68.4
   missed x05 ['Mrs. Aiom Mitri', 'Shillong College', 'Member']
   missed x07 Kalaburagi 585367
   missed x07 08477-226702

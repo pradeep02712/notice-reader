@@ -1,0 +1,94 @@
+WARNING: All log messages before absl::InitializeLog() is called are written to STDERR
+I0000 00:00:1798212220.204282     199 cudart_stub.cc:31] Could not find cuda drivers on your machine, GPU will not be used.
+Using a slow image processor as `use_fast` is unset and a slow processor was saved with this model. `use_fast=True` will be the default behavior in v4.52, even if the model was saved with a slow processor. This will result in minor differences in outputs. You'll still be able to use a slow processor with `use_fast=False`.
+`torch_dtype` is deprecated! Use `dtype` instead!
+Fetching 3 files:   0%|          | 0/3 [00:00<?, ?it/s]Fetching 3 files:  33%|███▎      | 1/3 [00:50<01:41, 50.99s/it]Fetching 3 files:  67%|██████▋   | 2/3 [01:03<00:28, 28.41s/it]Fetching 3 files: 100%|██████████| 3/3 [01:03<00:00, 21.20s/it]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s]Loading checkpoint shards:  33%|███▎      | 1/3 [00:17<00:35, 17.53s/it]Loading checkpoint shards:  67%|██████▋   | 2/3 [00:33<00:16, 16.74s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:54<00:00, 18.41s/it]Loading checkpoint shards: 100%|██████████| 3/3 [00:54<00:00, 18.04s/it]
+The following generation flags are not valid and may be ignored: ['temperature']. Set `TRANSFORMERS_VERBOSITY=info` for more details.
+x01 {'answer': 'None', 's': 4.8}
+x02 {'answer': 'None', 's': 4.0}
+x04 {'answer': 'None', 's': 3.9}
+x05 {'answer': 'None', 's': 3.9}
+x06 {'answer': 'None', 's': 3.9}
+x07 {'answer': 'None', 's': 3.9}
+x08 {'answer': 'None', 's': 3.9}
+x09 {'answer': 'None', 's': 4.0}
+x10 {'answer': 'None', 's': 4.1}
+x11 {'answer': 'None', 's': 4.1}
+x12 {'answer': 'None', 's': 4.1}
+x13 {'answer': 'None', 's': 4.2}
+x14 {'answer': 'None', 's': 4.2}
+x15 {'answer': 'already', 's': 5.1}
+x16 {'answer': 'None', 's': 4.4}
+x17 {'answer': 'None', 's': 4.4}
+x18 {'answer': 'None', 's': 4.5}
+x19 {'answer': 'None', 's': 4.5}
+x20 {'answer': 'None', 's': 4.6}
+x21 {'answer': 'None', 's': 4.6}
+x22 {'answer': 'None', 's': 4.7}
+x23 {'answer': 'None', 's': 5.0}
+x24 {'answer': 'Warangal', 's': 4.6}
+x25 {'answer': 'None', 's': 4.4}
+x26 {'answer': 'None', 's': 4.4}
+x27 {'answer': 'None', 's': 4.3}
+x28 {'answer': 'None', 's': 4.3}
+x29 {'answer': 'None', 's': 4.3}
+x30 {'answer': 'None', 's': 4.3}
+x31 {'answer': 'None', 's': 4.3}
+y01 {'answer': 'None', 's': 4.3}
+y02 {'answer': 'None', 's': 4.4}
+y03 {'answer': 'None', 's': 4.4}
+y04 {'answer': 'None', 's': 4.4}
+y05 {'answer': 'None', 's': 4.4}
+y06 {'answer': 'None', 's': 4.4}
+y07 {'answer': 'None', 's': 4.4}
+y08 {'answer': 'None', 's': 4.4}
+y09 {'answer': 'None', 's': 4.5}
+y10 {'answer': 'None', 's': 4.4}
+y11 {'answer': 'None', 's': 4.4}
+y12 {'answer': 'None', 's': 4.4}
+y13 {'answer': 'None', 's': 4.4}
+y14 {'answer': 'None', 's': 4.4}
+y15 {'answer': 'None', 's': 4.4}
+y16 {'answer': 'None', 's': 4.4}
+y17 {'answer': 'None', 's': 4.4}
+x24 ['<del>1. Warangal and 2. Hyderabad.<']
+x16 {'words': ['the', 'movement', 'vehicles', 'Chhatra'], 'answer': 'the movement of vehicles', 's': 4.6}
+x26 {'words': ['All', 'reasonable', 'has', 'been'], 'answer': 'All reasonable care has been', 's': 4.6}
+x27 {'words': ['upload', 'the', 'notification'], 'answer': 'upload the notification', 's': 4.5}
+x14 {'words': ['Voter', 'Verifiable', 'Paper', 'Audit', 'Trail'], 'answer': 'None', 's': 4.2}
+x04 {'words': ['ANY', 'TWO', 'chosen'], 'answer': 'ANY TWO HOLIDAYS', 's': 4.4}
+x07 {'words': ['corrections', 'through', 'the'], 'answer': 'corrections', 's': 4.2}
+y14 {'words': ['that', 'all', 'concerned', 'able', 'submit'], 'answer': 'that all concerned are able to submit', 's': 4.5}
+x17 {'words': ['HOS', 'Computer', 'For', 'Uploading', 'University'], 'answer': 'अपलोड करने हेतु', 's': 5.0}
+y04 {'words': ['conduct', 'examinations', 'the', 'CWSN', 'students'], 'answer': 'conduct of examinations', 's': 4.2}
+x15 {'words': ['transparency', 'and', 'efficiency', 'will'], 'answer': 'transparency and efficiency', 's': 4.3}
+x28 {'words': ['portal', 'corrections', 'registrations', 'for'], 'answer': 'portal for corrections of registrations for', 's': 4.3}
+x02 {'words': ['DISTINGUISHED', 'GUEST', 'KEYNOTE', 'SPEAKER', 'KEYNOTE'], 'answer': 'None', 's': 4.1}
+y01 {'words': ['may', 'also', 'briefed', 'about', 'the'], 'answer': 'may also be briefed about the', 's': 4.3}
+y03 {'words': ['Assessment', 'Internal', 'Grade', 'and', 'uploading'], 'answer': 'Internal Assessment / Internal Grade 2024 and uploading of', 's': 4.6}
+y17 {'words': ['was', 'earlier', 'postponed', 'shall'], 'answer': 'was earlier postponed', 's': 4.2}
+y13 {'words': ['the', 'IPS', 'portal', 'and', 'ensure'], 'answer': 'the IPS portal', 's': 4.1}
+y09 {'words': ['the', 'Ministry', 'Education', 'Govt'], 'answer': 'None', 's': 3.9}
+x20 {'words': ['are', 'hereby', 'informed', 'contact', 'the'], 'answer': 'are hereby informed to contact the', 's': 4.3}
+x08 {'words': ['safety', 'arrangements', 'execute', 'the'], 'answer': 'safety arrangements', 's': 4.2}
+x16 read []
+x26 read []
+x27 read []
+x14 read []
+x04 read ['<del>ANY TWO HOLIDAYS, to be chosen<']
+x07 read []
+y14 read []
+x17 read []
+y04 read []
+x15 read []
+x28 read []
+x02 read []
+y01 read []
+y03 read []
+y17 read []
+y13 read []
+y09 read []
+x20 read []
+x08 read []
+CROSSED DONE

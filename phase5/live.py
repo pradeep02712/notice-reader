@@ -7,7 +7,7 @@ def run(pages, model, out, alone=False):
     import reader
     D = {}
     for f in pages:
-        t = time.time(); im = reader.open_pages(f.read_bytes())[0]; r = {"html": model.read(im, careful=True)[0]} if alone else reader.read_document([im], model); D[f.stem] = {"html": r["html"], "seconds": round(time.time() - t, 1)}
+        t = time.time(); im = reader.open_pages(f.read_bytes())[0]; r = {"html": model.read(im, careful=True)[0]} if alone else reader.read_document([im], model); D[f.stem] = {"html": r["html"], "seconds": round(time.time() - t, 1), **({} if alone else {"saved": [{k: v for k, v in s.items() if k != "boxes"} for s in r["saved"].values()]})}
         out.write_text(json.dumps(D, ensure_ascii=False), encoding="utf-8"); print(f.stem, D[f.stem]["seconds"], "s", flush=True)
     return D
 def show(D, key):

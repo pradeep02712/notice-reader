@@ -75,7 +75,7 @@ subprocess.run([sys.executable, "-m", "pip", "install", "-q", "-r", str(A / "req
 pad = "pip install -q uv && uv venv --python 3.11 app/paddle-env && uv pip install -q --python app/paddle-env/bin/python -r requirements-paddle.txt && uv pip install -q --python app/paddle-env/bin/python paddlepaddle-gpu==3.3.1 --index-url https://www.paddlepaddle.org.cn/packages/stable/cu126/"
 print("paddle", subprocess.run(pad, shell=True, cwd=A).returncode)
 def go(cmd, gpu, log): return subprocess.Popen(cmd, shell=True, cwd=A, env=dict(os.environ, CUDA_VISIBLE_DEVICES=gpu, PYTHONUNBUFFERED="1"), stdout=open(W / log, "w"), stderr=subprocess.STDOUT)
-P = [go("python phase5/live.py --set phase7", "0", "live4.log"), go(f"python phase8/again.py {W}/again.json phase7/pages", "1", "again.log")]
+P = [go("python phase5/live.py --set phase7", "0", "live4.log"), go(f"python phase8/crossed.py {W}/crossed.json phase7/pages phase8/pages", "1", "crossed.log")]
 while any(p.poll() is None for p in P): time.sleep(20)
 print("exit codes", [p.returncode for p in P], round(time.time() - T0)); shutil.copy(A / "phase5/live_phase7.json", W / "live_4bit.json")
 if HALF: p = go("NOTICE_FULL=1 python phase5/live.py --set phase7", "0,1", "live_half.log"); p.wait(); print("half precision", p.returncode, round(time.time() - T0)); shutil.copy(A / "phase5/live_phase7.json", W / "live_half.json")
@@ -83,7 +83,7 @@ for f in W.glob("*.log"): print("=" * 20, f); print((W / f).read_text()[-2500:])
 B2 = """import json; json.dump({"seconds": round(time.time() - T0), "html": result["html"], "answer": a}, open(W / "notebook.json", "w"), ensure_ascii=False, default=str)
 shutil.rmtree(A, ignore_errors=True); print("BATCH DONE")"""
 FULL = "full" in __import__("sys").argv          # python build.py full: also half precision and the cells of the public notebook, as in the second run
-NEWER = ["app/reader.py", "requirements.txt", "phase5/live.py", "fetch_pages.py", "phase8/again.py"]
+NEWER = ["app/reader.py", "requirements.txt", "phase5/live.py", "fetch_pages.py", "phase8/again.py", "phase8/crossed.py", "engine/engine.py", "engine/meaning.py", "engine/gaps.py"]
 def newer():
     import base64, io, zipfile; b = io.BytesIO()
     with zipfile.ZipFile(b, "w", zipfile.ZIP_DEFLATED) as z: [z.write(R / f, f) for f in NEWER]
