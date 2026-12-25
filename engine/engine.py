@@ -6,7 +6,7 @@
 Nothing here corrects a date, time or amount. A disagreement is shown to the reader, never silently resolved.
 """
 import difflib, html, re
-import gaps
+import gaps, meaning
 from bs4 import BeautifulSoup, Comment, NavigableString
 
 # ---------------------------------------------------------------- values that matter
@@ -346,6 +346,15 @@ def cross_check(blocks, ocr, boxes=(), extra=()):
     told = [(k, v) for f in row_flags for _, _, k, v in values(f["other"])]
     missing = [(k, v) for k, v in missing if not any(k == a and same(k, v, b) for a, b in told)]       # already reported on its row
     return {"checked": len(mine), "confirmed": sum(m["ok"] for m in mine), "unclear": flags, "missing": missing, "rows": row_flags, "labels": label_check(blocks, ocr + extra), "second_reading": bool(ocr)}
+def meaning_check(blocks, readings, skip, chk):
+    """A lost or added "not", and sentences that no second reading saw (engine/meaning.py). Returns [{where, start, end, short, other}]."""
+    P = [(w, t) for w, t in pieces(blocks) if w[0] not in skip and not blocks[w[0]].get("added")]; T = [t for _, t in P]; out = []
+    taken = {(f["block"], f["row"]) for f in chk["rows"] + chk["labels"]}          # those cells are marked already
+    for f in meaning.lost_words(T, readings) + meaning.invented(T, readings):
+        w, s = P[f["piece"]]; a, b = f["start"], f["end"]; t = s[a:b]
+        if isinstance(w[1], tuple) and (w[0], w[1][0]) in taken or any(x["where"] == w and x["start"] < b and a < x["end"] for x in chk["unclear"] + out): continue
+        out.append({"where": w, "start": a, "end": b, "other": f.get("says", ""), "short": t if len(t.split()) <= 12 else " ".join(t.split()[:12]) + " ..."})
+    return out
 def handwriting(blocks, ocr):
     """Short lines the second reading does not support at all, or a signature repeated above the printed name."""
     seen = [set(words(o)) for o in ocr if o and o.strip()]
@@ -456,19 +465,23 @@ def page_name(blocks, title=None):
     return title or (SUBJECT.sub("", H[0]["text"]) if H else cap or "Scanned notice page (no title on this page)"), bool(H)
 def parts(blocks, chk, hand, images, pre="", shift=0):
     """One page as HTML parts: [(html, is the page title)], and the list of things to check."""
-    ids, fl = {}, {}
+    ids, fl = {}, {}; spans, items, tables = find_values(blocks, pre)
     for n, f in enumerate(chk["unclear"], 1): fl.setdefault(f["where"], []).append((f["start"], f["end"], f"{pre}check-{n}")); ids[f"{pre}check-{n}"] = f
     rows = {(f["block"], f["row"]): (i, f) for i, f in enumerate(chk["rows"], 1)}
+    for n, f in enumerate(chk.get("meaning", []), 1): fl.setdefault(f["where"], []).append((f["start"], f["end"], f"{pre}words-{n}")); ids[f"{pre}words-{n}"] = f
     def body(where, s, first=True):
-        out, p = "", 0
-        for st, en, i in sorted(fl.get(where, [])):
+        out, p = "", 0; M = fl.get(where, [])
+        for st, en, i in sorted(M + [v for v in (spans.get(where, []) if first else []) if not any(v[0] < e and a < v[1] for a, e, _ in M)]):
             a = f' id="{i}"' if first else ""
+            if i not in ids: out += esc(s[p:st]) + f"<span{a}>{esc(s[st:en])}</span>"; p = en; continue
             out += esc(s[p:st]) + f"<mark{a}>{esc(s[st:en])} {UNCLEAR(ids[i].get('other'))}</mark>"; p = en
         return out + esc(s[p:])
     lang = lambda s: ' lang="hi"' if len(HINDI.findall(s)) > len(re.findall("[A-Za-z]", s)) else ""
     o = []
     note = []
-    for i, f in ids.items(): note.append(f'<li><a href="#{i}">{esc(f["text"])}</a>: {("second reading says " + esc(f["other"])) if f.get("other") else esc(f["why"])}.</li>')
+    for i, f in ids.items():
+        if "short" in f: note.append(f'<li><a href="#{i}">{esc(f["short"])}</a>: ' + (f'the second reading says “{esc(f["other"])}”. This changes the meaning.' if f["other"] else "the second reading did not see this sentence. It may not be on the scan.") + "</li>"); continue
+        note.append(f'<li><a href="#{i}">{esc(f["text"])}</a>: {("second reading says " + esc(f["other"])) if f.get("other") else esc(f["why"])}.</li>')
     for i, f in rows.values(): note.append(f'<li><a href="#{pre}row-{i}">{esc(f["label"])}</a>: the {f["kind"]} may be wrong. ' + (f'“{esc(f["merged"])}” was copied from the row above, because the table was not clear here.' if f.get("merged") else f'The table was not clear here, and the row above has “{esc(f["edge"])}”.' if f.get("edge") else f'The second reading of this line is “{esc(f["other"])}”.' if f["other"] else "The second reading did not find it beside this row.") + "</li>")
     labels = {(f["block"], f["row"], f["col"]): (i, f) for i, f in enumerate(chk.get("labels", []), 1)}
     for i, f in labels.values(): note.append(f'<li><a href="#{pre}label-{i}">{esc(f["label"])}</a>: the label “{esc(f["text"])}” may be wrong for this row. ' + (f'The row itself says “{esc(f["says"])}”.' if f["says"] else "The second reading did not find this label, so another label may be printed here.") + "</li>")
@@ -489,7 +502,7 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
         else:
             for i, s in enumerate(b["notes"]): o.append(f'<p>{body((bi, ("note", i)), s)}</p>')
             g, w = b["grid"], len(b["grid"][0])
-            nt = sum(x["t"] == "table" for x in blocks[:bi + 1]); t = [f'<div class="scroll" role="region" tabindex="0" aria-label="Table {nt}{" on page " + pre[1:-1] if pre else ""}"><table>']
+            nt = sum(x["t"] == "table" for x in blocks[:bi + 1]); t = [f'<div class="scroll" role="region" tabindex="0" id="{pre}table-{nt}" aria-label="Table {nt}{" on page " + pre[1:-1] if pre else ""}"><table>']
             if b["caption"]: t.append(f'<caption>{body((bi, "cap"), b["caption"])}</caption>')
             if b["header"]: t.append("<thead><tr>" + "".join(f'<th scope="col">{body((bi, (0, c)), x["text"])}</th>' for c, x in enumerate(g[0])) + "</tr></thead>")
             t.append("<tbody>")
@@ -510,21 +523,56 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
                     cells.append(f'<{tag}{" scope=" + chr(34) + "row" + chr(34) if tag == "th" else ""}{sp}{lang(x["text"])}>{s}</{tag}>')
                 t.append("<tr>" + "".join(cells) + "</tr>")
             o.append("".join(t) + "</tbody></table></div>")
-    return o, note
+    doubt = {i: next(k for a, e, k in fl[w] if a < en and st < e) for i, _, w, st, en in items if any(a < en and st < e for a, e, _ in fl.get(w, []))}
+    return o, note, (pre, items, tables, doubt)
 TITLE_END = "<!--title-->"
-def check_box(chks, notes, images, hindi):
-    """The first thing a reader needs: what was double-checked and what was not. notes: [(page label or "", [li])]"""
+CUE = re.compile(r"last date|due date|deadline|closing|latest by|not later than|on or before|\b(?:before|by|till|until|upto|up to)\b|extended|without late fee", re.I)
+def find_values(blocks, pre=""):
+    """The places outside tables that hold a date, time or amount, quoted as they stand on the page. Those beside words such as "last date" come first, the notice's own
+    date last. It quotes and never says what a date is for: a list that did (key facts) was wrong too often. Returns (spans {where: [(start, end, id)]}, [(id, quote, where, start, end)], tables)."""
+    spans, items, tables, nt = {}, [], [], 0
+    for bi, b in enumerate(blocks):
+        if b["t"] == "table":
+            nt += 1
+            if any(k in ("date", "time", "amount") for row in b["grid"] for x in row for _, _, k, _ in values(x["text"])): tables.append(nt)
+    for w, s in pieces(blocks):
+        if blocks[w[0]]["t"] == "table" or blocks[w[0]].get("hand"): continue
+        V = [(a, e) for a, e, k, _ in values(s) if k in ("date", "time", "amount")]
+        for x, y in meaning.sentences(s):
+            v = [(a, e) for a, e in V if x <= a < y]
+            if not v: continue
+            i = f"{pre}value-{len(items) + 1}"; before, after = s[x:v[0][0]].split(), s[v[-1][1]:y].split()
+            q = squash(("... " if len(before) > 10 else "") + " ".join(before[-10:]) + " " + s[v[0][0]:v[-1][1]] + ("" if not s[v[-1][1]:v[-1][1] + 1].strip() else "\0") + " " + " ".join(after[:5]) + (" ..." if len(after) > 5 else "")).replace("\0 ", "")
+            rank = 0 if CUE.search(s[x:y]) else 2 if re.search(r"\bdated?\b", " ".join(before[-3:]), re.I) or len(before) + len(after) < 2 else 1
+            spans.setdefault(w, []).append((v[0][0], v[0][1], i)); items.append((rank, i, q, w, v[0][0], v[0][1]))
+    return spans, [x[1:] for x in sorted(items, key=lambda x: x[0])], tables
+MOST = 12
+def value_list(groups):
+    """groups: [(page label or "", id prefix, items, tables, ids of doubtful places)]. The list goes to the end of the page; a link at the top leads to it."""
+    out = ""
+    for lab, pre, items, tables, doubt in groups:
+        li = [f'<li><a href="#{doubt.get(i, i)}">{esc(q)}</a>{" (please confirm)" if i in doubt else ""}</li>' for i, q, *_ in items[:MOST]] + ([f"<li>{len(items) - MOST} more places are not listed.</li>"] if len(items) > MOST else []) + [f'<li><a href="#{pre}table-{n}">Table {n}</a> also holds dates, times or amounts.</li>' for n in tables]
+        if li: out += (f"<h3>{esc(lab)}</h3>" if lab else "") + f"<ul>{''.join(li)}</ul>"
+    return out and f'<section class="check" aria-labelledby="dates"><h2 id="dates">Dates, times and amounts</h2><p>Quoted from the page, deadlines first where the words show one.</p>{out}</section>'
+def check_box(chks, notes, images, hindi, values=""):
+    """(top, end). The top says in a few seconds what was double-checked and leads to the rest, because a screen reader speaks it before the notice itself. notes: [(page label or "", [li])]"""
     n = sum(len(x) for _, x in notes); done, tot = sum(c["confirmed"] for c in chks), sum(c["checked"] for c in chks); none = [c for c in chks if not c["second_reading"]]
+    lost = any(c["missing"] or c.get("left_out") or c.get("gaps") or c.get("repeats") or c.get("cut") for c in chks)
     if len(none) == len(chks): head = "No second reading was available, so nothing on this page has been double-checked."
-    else: head = f"{done} of {tot} dates, times, amounts, numbers and email addresses matched a second reading of the scan." + (" Other text may be missing too." if any(c["missing"] or c.get("left_out") or c.get("gaps") or c.get("repeats") or c.get("cut") for c in chks) else " A short line or a table cell can still be left out without a warning.") + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "") + (" Please confirm these before you rely on them:" if n else "")
+    else: head = f"{done} of {tot} dates, amounts and numbers matched a second reading." + (" Some text may be missing." if lost else "") + (f" {len(none)} page{'s' if len(none) > 1 else ''} had no second reading." if none else "")
+    head += (f' <a href="#confirm">{n} thing{"s" if n > 1 else ""} to confirm</a>.' if n else "") + (' <a href="#dates">List of dates and amounts</a>.' if values else "")
     lst = "".join((f"<h3>{esc(l)}</h3>" if l else "") + f"<ul>{''.join(x)}</ul>" for l, x in notes if x)
-    return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p>{lst}' + (f"<p>{images} logo{'s' if images > 1 else ''} or signature image{'s' if images > 1 else ''} not described.</p>" if images else "") + ("<p>Hindi text was not double-checked.</p>" if hindi else "") + "</section>"
+    more = [] if len(none) == len(chks) else ["Dates, times, amounts, numbers and email addresses were compared with a second reading of the scan." + (" This file also holds real text, and the page was checked against it." if any(c.get("file_text") for c in chks) else "") + " A mistake in other words, a short line or a table cell can still go unnoticed."]
+    if images: more.append(f"{images} logo{'s' if images > 1 else ''} or signature image{'s' if images > 1 else ''} not described.")
+    if hindi: more.append("Hindi text was not double-checked.")
+    end = '<section class="check" aria-labelledby="confirm"><h2 id="confirm">About this reading</h2>' + (f"<p>Please confirm these before you rely on them:</p>{lst}" if n else "") + "".join(f"<p>{x}</p>" for x in more) + "</section>"
+    return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p></section>', values + ("\n" if values else "") + end
 def shell(name, body, lang="en-IN"):
     return f'<!DOCTYPE html>\n<html lang="{lang}">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(name)}</title><style>{CSS}</style></head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n'
 has_hindi = lambda blocks: any(HINDI.search(s) for _, s in pieces(blocks))
 def render(blocks, chk, hand, images, title=None):
-    name, own = page_name(blocks, title); o, note = parts(blocks, chk, hand, images); box = check_box([chk], [("", note)], images, has_hindi(blocks))
-    body = "\n".join(o)
+    name, own = page_name(blocks, title); o, note, vals = parts(blocks, chk, hand, images); box, end = check_box([chk], [("", note)], images, has_hindi(blocks), value_list([("", *vals)]))
+    body = "\n".join(o) + "\n" + end
     body = body.replace(TITLE_END, "\n" + box, 1) if own else f"<h1>{esc(name)}</h1>\n{box}\n{body}"
     return shell(name, body)
 def render_document(pages, title=None):
@@ -533,18 +581,18 @@ def render_document(pages, title=None):
     good = [p for p in pages if "blocks" in p]
     if len(pages) == 1 and good: return render(good[0]["blocks"], good[0]["report"], good[0]["report"]["handwriting"], good[0]["report"]["images"], title)
     name = title or next((page_name(p["blocks"])[0] for p in good if page_name(p["blocks"])[1]), None) or (page_name(good[0]["blocks"])[0] if good else "Document could not be read")
-    out, notes = [], []
+    out, notes, vals = [], [], []
     for n, p in enumerate(pages, 1):
         lab = f"Page {n} of {len(pages)}"
         out.append(f'<section aria-labelledby="p{n}"><h2 id="p{n}">{lab}</h2>')
         if "blocks" not in p: out.append(f'<p class="check">{esc(p["error"])}</p></section>'); notes.append((lab, [f'<li><a href="#p{n}">This page could not be read.</a></li>'])); continue
-        c = p["report"]; o, note = parts(p["blocks"], c, c["handwriting"], c["images"], f"p{n}-", 2 if page_name(p["blocks"])[1] else 1)
-        out.append("\n".join(o).replace(TITLE_END, "") + "</section>"); notes.append((lab, note))
-    box = check_box([p["report"] for p in good], notes, sum(p["report"]["images"] for p in good), any(has_hindi(p["blocks"]) for p in good)) if good else ""
+        c = p["report"]; o, note, v = parts(p["blocks"], c, c["handwriting"], c["images"], f"p{n}-", 2 if page_name(p["blocks"])[1] else 1)
+        out.append("\n".join(o).replace(TITLE_END, "") + "</section>"); notes.append((lab, note)); vals.append((lab, *v))
+    box, end = check_box([p["report"] for p in good], notes, sum(p["report"]["images"] for p in good), any(has_hindi(p["blocks"]) for p in good), value_list(vals)) if good else ("", "")
     nav = '<nav aria-label="Pages"><ul>' + "".join(f'<li><a href="#p{n}">Page {n}</a></li>' for n in range(1, len(pages) + 1)) + "</ul></nav>"
-    return shell(name, f"<h1>{esc(name)}</h1>\n{box}\n{nav}\n" + "\n".join(out))
+    return shell(name, f"<h1>{esc(name)}</h1>\n{box}\n{nav}\n" + "\n".join(out) + "\n" + end)
 
-def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), added=""):
+def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), added="", file_text=False):
     """added: HTML of text that Patram left out at first and read when asked for it alone. It goes under its own heading at the end."""
     ocr = list(ocr); blocks, images = to_blocks(patram_html)
     joined = fix_spacing(blocks, ocr); list_marks(blocks, ocr)
@@ -556,6 +604,6 @@ def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), adde
     if added: blocks += [{"t": "h", "level": 2, "text": "Text that was left out at first", "added": True}] + to_blocks(added)[0]
     skip = {i for i, b in enumerate(blocks) if b.get("hand")}
     chk = cross_check([dict(b, text="") if i in skip else b for i, b in enumerate(blocks)], ocr, boxes, extra)
-    chk.update(cut=cut, left_out=left_out(blocks, ocr), added=bool(added))
-    mine = " ".join(x for _, x in pieces(blocks)); chk["gaps"] = gaps.find_gaps(mine, ocr + list(extra)); chk["repeats"] = gaps.find_repeats(mine, ocr + list(extra))
+    chk.update(file_text=file_text, cut=cut, left_out=left_out(blocks, ocr), added=bool(added))
+    mine = " ".join(x for _, x in pieces(blocks)); chk["gaps"] = gaps.find_gaps(mine, ocr + list(extra)); chk["repeats"] = gaps.find_repeats(mine, ocr + list(extra)); chk["meaning"] = meaning_check(blocks, ocr + list(extra), skip, chk)
     return {"html": render(blocks, chk, hand, images, title), "blocks": blocks, "report": dict(chk, handwriting=hand, images=images, rejoined=joined)}

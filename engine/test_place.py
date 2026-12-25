@@ -22,8 +22,8 @@ g = lambda v: {r for r, _, _ in place_check(to_blocks(T(v))[0][0]["grid"], B)}  
 assert g(V) == set() and g([V[1], V[0], V[2]]) == {0, 1} and g([V[0], V[2], V[1]]) == {1, 2}
 # the Reading check never suggests that the whole page was checked
 C = dict(confirmed=5, checked=5, second_reading=True, missing=[]); from engine import check_box
-S1, S2 = "A short line or a table cell can still be left out without a warning.", "Other text may be missing too."
-for c, yes, no in ((C, S1, S2), (dict(C, left_out=["Collateral free"]), S2, S1), (dict(C, cut=True), S2, S1), (dict(C, missing=[("date", "x")]), S2, S1)):
-    h = check_box([c], [], 0, False); assert yes in h and no not in h, h
-h = check_box([dict(C, second_reading=False)], [], 0, False); assert "nothing on this page has been double-checked" in h and S1 not in h
+S1, S2 = "a table cell can still go unnoticed.", "Some text may be missing."          # S1 is always said, S2 only when there is a sign of it
+for c, sign in ((C, False), (dict(C, left_out=["Collateral free"]), True), (dict(C, cut=True), True), (dict(C, missing=[("date", "x")]), True)):
+    top, end = check_box([c], [], 0, False); assert S1 in end and (S2 in top) == sign, top
+h = "".join(check_box([dict(C, second_reading=False)], [], 0, False)); assert "nothing on this page has been double-checked" in h and S1 not in h
 print("place check ok")

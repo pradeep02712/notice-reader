@@ -16,24 +16,39 @@ PART = "Read only the block of text that contains the words {}. Copy that whole 
 DPI, MAX_PAGES, MAX_BYTES, MAX_TOKENS = 200, 20, 20 * 1024 * 1024, 3000
 class BadFile(ValueError): "Shown to the user as it is, so the text must say what to do next."
 
+PDF = threading.Lock()          # the PDF library is not safe to use from two threads at once
+def file_text(page):
+    """(real text of a PDF page, is it the page itself). Real text is more exact than any OCR, so it is the best second reading. Text that lies behind one big
+    picture was made by a scanner's own OCR and may be wrong, so it may only confirm. Old Hindi fonts give letters without sense: then "" is returned."""
+    from pypdfium2 import raw
+    t = page.get_textpage().get_text_range().replace("\r\n", "\n"); w = [x for x in re.findall(r"[A-Za-z]{3,}", t)]; known = engine.gaps.FREQ
+    if len(w) < 20 or known is None or sum(known[x.lower()] >= 50 for x in w) < .6 * len(w): return "", False
+    W, H = page.get_size(); big = 0
+    for o in page.get_objects(filter=[raw.FPDF_PAGEOBJ_IMAGE]): l, b, r, u = o.get_bounds(); big = max(big, (min(r, W) - max(l, 0)) * (min(u, H) - max(b, 0)) / (W * H))
+    return t, big < .6
+def pdf_pages(data):
+    import pypdfium2 as pdfium
+    try: doc = pdfium.PdfDocument(data)
+    except pdfium.PdfiumError as e:
+        raise BadFile("This PDF is locked with a password. Remove the password and try again." if "assword" in str(e) else "This PDF is damaged and cannot be opened. Download it again and retry.") from e
+    try:
+        n = len(doc)
+        if n == 0: raise BadFile("This PDF has no pages. Choose another file.")
+        if n > MAX_PAGES: raise BadFile(f"This PDF has {n} pages. The limit is {MAX_PAGES}. Split it and upload the part you need.")
+        out = []
+        for i in range(n):
+            p = doc[i]; w, h = p.get_size(); im = p.render(scale=min(DPI / 72, 4000 / max(w, h, 1))).to_pil().convert("RGB")
+            try: im.info["text"], im.info["real"] = file_text(p)
+            except Exception as e: print(f"text of PDF page {i + 1} not read: {e}", file=sys.stderr)
+            out.append(im)
+        return out
+    finally: doc.close()
 def open_pages(data):
     """File bytes -> list of page images, all prepared the same way as in our tests (200 dpi, RGB)."""
     if not data: raise BadFile("This file is empty. Choose another file.")
     if len(data) > MAX_BYTES: raise BadFile(f"This file is larger than {MAX_BYTES // 2**20} MB. Choose a smaller file.")
     if data[:1024].lstrip()[:4] == b"%PDF":
-        import pypdfium2 as pdfium
-        try: doc = pdfium.PdfDocument(data)
-        except pdfium.PdfiumError as e:
-            raise BadFile("This PDF is locked with a password. Remove the password and try again." if "assword" in str(e) else "This PDF is damaged and cannot be opened. Download it again and retry.") from e
-        try:
-            n = len(doc)
-            if n == 0: raise BadFile("This PDF has no pages. Choose another file.")
-            if n > MAX_PAGES: raise BadFile(f"This PDF has {n} pages. The limit is {MAX_PAGES}. Split it and upload the part you need.")
-            out = []
-            for i in range(n):
-                w, h = doc[i].get_size(); out.append(doc[i].render(scale=min(DPI / 72, 4000 / max(w, h, 1))).to_pil().convert("RGB"))
-            return out
-        finally: doc.close()
+        with PDF: return pdf_pages(data)
     try:
         im = Image.open(io.BytesIO(data))
         if im.format not in ("JPEG", "PNG", "WEBP", "TIFF"): raise BadFile("This kind of file is not supported. Choose a PDF, JPG or PNG file.")
@@ -106,6 +121,11 @@ PADDLE = Paddle()
 def pytext(im):
     import pytesseract; return pytesseract.image_to_string(im, config="--psm 6")
 def ocr(im):
+    """All second readings of a page. When the PDF itself holds real text, that text takes the place of one Tesseract reading; a scanner's hidden text may only confirm."""
+    text, boxes, more = tesseract(im); t = im.info.get("text", "")
+    if t and im.info.get("real"): return [t] + text[1:], boxes, more + text[:1]
+    return text, boxes, more + ([t] if t else [])
+def tesseract(im):
     """Tesseract readings with word positions: (two readings, their boxes, the readings that may only confirm: the cleaned-up picture and PaddleOCR). All empty when Tesseract is not installed; the page then says nothing was double-checked."""
     try: import pytesseract; pytesseract.get_tesseract_version()
     except Exception: return [], [], []
@@ -166,6 +186,7 @@ class Saved:
     def ask(self, im, question): raise BadFile("Questions need a computer with a GPU.")
 
 # ---------------------------------------------------------------- the whole document
+def convert(*a, im=None, **k): return engine.convert(*a, file_text=bool(im and im.info.get("text") and im.info.get("real")), **k)
 def read_gaps(im, model, htm, second, cut, res, tries=3):
     """Patram left out a piece of the page: ask for that piece alone, by words the second reading saw there. A piece is kept only when it
     holds a missing word, and lines that are on the page already are dropped. Returns (HTML to add, new result)."""
@@ -176,8 +197,15 @@ def read_gaps(im, model, htm, second, cut, res, tries=3):
         asked.add(near[0]); a = re.sub(r"<[^>]*>|[*#`]+", " ", model.part(im, near)); flat = lambda t: re.sub(r"[\W_]+", "", t.lower())
         have = flat(" ".join(t for _, t in engine.pieces(res["blocks"]))); keep = [l.strip() for l in a.split("\n") if len(flat(l)) > 2 and flat(l) not in have]
         if near[0] not in " ".join(keep).lower(): continue
-        added.append("<p>" + html.escape(" ".join(keep)) + "</p>"); res = engine.convert(htm, second[0], boxes=second[1], cut=cut, extra=second[2], added="".join(added))
+        added.append("<p>" + html.escape(" ".join(keep)) + "</p>"); res = convert(htm, second[0], im=im, boxes=second[1], cut=cut, extra=second[2], added="".join(added))
     return "".join(added), res
+def smaller(im, model): return model.read(im.resize((im.width * 9 // 10, im.height * 9 // 10)))
+def halves(im, model):
+    """The page in two pieces, cut at the emptiest row near the middle, so that no printed line is cut if the page has any gap there."""
+    g = im.convert("L").resize((200, im.height)); a, b = int(im.height * .4), int(im.height * .6); px = g.tobytes(); ink = lambda y: sum(max(px[200 * y:200 * y + 200]) - v > 60 for v in px[200 * y:200 * y + 200])
+    dark = [ink(y) for y in range(a - 6, b + 6)]; y = a + min(range(b - a), key=lambda i: (sum(dark[i:i + 13]), abs(i - (b - a) // 2)))
+    R = [model.read(im.crop((0, t, im.width, e))) for t, e in ((0, y), (y, im.height))]
+    return "\n".join(re.sub(r"```\w*|<!doctype[^>]*>|</?(html|head|body)\b[^>]*>|<title>.*?</title>", "", h, flags=re.S | re.I) for h, _ in R), any(c for _, c in R)
 def read_document(images, model, progress=lambda done, total: None):
     """Reads every page. One bad page does not stop the others; it is reported in the document."""
     pages, times, saved = [], [], {}
@@ -185,15 +213,20 @@ def read_document(images, model, progress=lambda done, total: None):
         progress(i, len(images)); t = time.time(); careful = tried = False
         try:
             htm, cut = model.read(im); second = model.second(im) if hasattr(model, "second") else ocr(im)
-            res = engine.convert(htm, second[0], boxes=second[1], cut=cut, extra=second[2], added=model.added(im) if hasattr(model, "added") else ""); blank = lambda h: not engine.squash(re.sub(r"<[^>]*>", " ", h))
+            res = convert(htm, second[0], im=im, boxes=second[1], cut=cut, extra=second[2], added=model.added(im) if hasattr(model, "added") else ""); blank = lambda h: not engine.squash(re.sub(r"<[^>]*>", " ", h))
             if (blank(htm) or cut or res["report"]["left_out"]) and isinstance(model, Patram):          # the fast way skipped printed lines or got stuck: read once more, with every tag allowed
-                tried = True; h2, c2 = model.read(im, careful=True); r2 = engine.convert(h2, second[0], boxes=second[1], cut=c2, extra=second[2])
+                tried = True; h2, c2 = model.read(im, careful=True); r2 = convert(h2, second[0], im=im, boxes=second[1], cut=c2, extra=second[2])
                 if not blank(h2) and (blank(htm) or (c2, len(r2["report"]["left_out"])) < (cut, len(res["report"]["left_out"]))): htm, cut, res, careful = h2, c2, r2, True
             added = ""
             if res["report"]["gaps"] and hasattr(model, "part"): added, res = read_gaps(im, model, htm, second, cut, res)
             if res["report"]["repeats"] and not tried and isinstance(model, Patram):          # a column is lost, such as "Member" beside each name: the slower way keeps such tables better
-                h2, c2 = model.read(im, careful=True); r2 = engine.convert(h2, second[0], boxes=second[1], cut=c2, extra=second[2]); bad = lambda c, r: (c, len(r["report"]["left_out"]) + len(r["report"]["repeats"]) + len(r["report"]["gaps"]))
+                h2, c2 = model.read(im, careful=True); r2 = convert(h2, second[0], im=im, boxes=second[1], cut=c2, extra=second[2]); bad = lambda c, r: (c, len(r["report"]["left_out"]) + len(r["report"]["repeats"]) + len(r["report"]["gaps"]))
                 if not blank(h2) and len(r2["report"]["repeats"]) < len(res["report"]["repeats"]) and bad(c2, r2) < bad(cut, res): htm, cut, res, careful, added = h2, c2, r2, True, ""
+            lost = lambda c, r: 9 * c + len(r["report"]["left_out"]) + len(r["report"]["missing"]) + len(r["report"]["repeats"]) + len(r["report"]["gaps"]) // 2
+            for again in (smaller, halves):          # still badly incomplete: on a dense page Patram can list the headings and skip what is under them. A slightly smaller picture or two halves can be enough
+                if not isinstance(model, Patram) or not (blank(htm) or lost(cut, res) >= 5): break
+                h3, c3 = again(im, model); r3 = convert(h3, second[0], im=im, boxes=second[1], cut=c3, extra=second[2])
+                if not blank(h3) and (blank(htm) or lost(c3, r3) < lost(cut, res)): htm, cut, res, careful, added = h3, c3, r3, False, ""
             if blank(htm): pages.append({"error": "Patram found no text on this page. It may be blank."})
             else: pages.append(res); saved[page_key(im)] = {"careful": careful, "html": htm, "cut": cut, "ocr": second[0], "boxes": second[1], "extra": second[2], **({"added": added} if added else {})}
         except BadFile as e: pages.append({"error": str(e)})

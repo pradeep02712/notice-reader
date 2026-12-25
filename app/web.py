@@ -6,6 +6,7 @@ import reader
 from reader import BadFile, MAX_BYTES, MAX_PAGES
 NAME = "Notice Reader"
 app = Flask(__name__); app.config["MAX_CONTENT_LENGTH"] = MAX_BYTES + 100_000
+HOLD = 400 * 2**20          # all files kept in memory together
 JOBS, WORK, KEEP, MODEL = {}, queue.Queue(), 3600, {"m": None, "error": None, "make": None}
 esc = html.escape
 CSS = reader.engine.CSS + "header,footer{margin:1rem 0}label,legend{font-weight:700}input[type=file],input[type=text]{font:inherit;width:100%;box-sizing:border-box;padding:.6rem;border:2px solid #111;margin:.4rem 0}button,.btn{font:inherit;font-weight:700;display:inline-block;background:#0b3d91;color:#fff;border:2px solid #0b3d91;padding:.6rem 1.2rem;margin:.6rem .6rem .6rem 0;text-decoration:none;cursor:pointer;min-height:44px;box-sizing:border-box}a{color:#0b3d91}:focus-visible{outline:4px solid #b34700;outline-offset:2px}.error{border:3px solid #a30000;padding:.5rem 1rem;margin:1rem 0}.hint{margin:.2rem 0}"
@@ -33,11 +34,13 @@ def lost(e): return page("Page not found", '<h1>Page not found</h1><p>This notic
 def read():
     f = request.files.get("file")
     if not f or not f.filename: return form("Choose a file first.")
-    try: ims = reader.open_pages(f.read())
+    data = f.read()
+    if sum(len(j["data"]) for j in list(JOBS.values())) + len(data) > HOLD: return form("Too many notices are kept at the moment. Try again in an hour, or try a smaller file.")
+    try: n = len(reader.open_pages(data))          # only the file is kept: its pages as pictures take about 12 MB each, so they are made again when needed
     except BadFile as e: return form(str(e))
     now = time.time()
     if sum(j["state"] in ("waiting", "reading") for j in list(JOBS.values())) >= 20: return form("Too many notices are waiting. Try again in a few minutes.")
-    i = secrets.token_urlsafe(12); JOBS[i] = {"t": now, "state": "waiting", "done": 0, "total": len(ims), "images": ims}; WORK.put(i); return redirect(url_for("job", i=i), 303)
+    i = secrets.token_urlsafe(12); JOBS[i] = {"t": now, "state": "waiting", "done": 0, "total": n, "data": data}; WORK.put(i); return redirect(url_for("job", i=i), 303)
 def get(i): return JOBS.get(i) or abort(404)
 def say(j):
     if j["state"] == "waiting": return "Getting Patram ready." if not MODEL["m"] else "Waiting for another notice to finish."
@@ -65,7 +68,7 @@ def ask(i):
     if request.method == "POST":
         if not q: err = "Type a question first."
         else:
-            box = {"done": threading.Event()}; WORK.put((j["images"][p - 1], q, j["ocr"].get(p - 1), box))
+            box = {"done": threading.Event()}; WORK.put(((j["data"], p - 1), q, j["ocr"].get(p - 1), box))
             if not box["done"].wait(300): err = "This is taking too long. Try again in a few minutes."
             elif "error" in box: err = box["error"]
             else:
@@ -83,7 +86,7 @@ def worker():
             except Exception as e: MODEL["error"] = f"Patram could not start: {e}"; print(MODEL["error"], flush=True)
         if isinstance(w, tuple):
             im, q, second, box = w
-            try: box["a"] = reader.answer(im, q, MODEL["m"], second)
+            try: box["a"] = reader.answer(reader.open_pages(im[0])[im[1]], q, MODEL["m"], second)
             except BadFile as e: box["error"] = str(e)
             except Exception as e: print("ask:", type(e).__name__, e, flush=True); box["error"] = "This question could not be answered because of a fault in the program. Try again."
             box["done"].set(); continue
@@ -92,7 +95,7 @@ def worker():
         if not MODEL["m"]: j.update(state="failed", error=MODEL["error"]); continue
         j["state"] = "reading"
         try:
-            r = reader.read_document(j["images"], MODEL["m"], lambda d, t: j.update(done=d)); keys = [reader.page_key(x) for x in j["images"]]
+            ims = reader.open_pages(j["data"]); r = reader.read_document(ims, MODEL["m"], lambda d, t: j.update(done=d)); keys = [reader.page_key(x) for x in ims]; del ims
             if not r["ok"]: j.update(state="failed", error=r["pages"][0]["error"])
             else: j.update(html=r["html"], ocr={k: r["saved"][x]["ocr"] + r["saved"][x]["extra"] for k, x in enumerate(keys) if x in r["saved"]}, seconds=r["seconds"], saved=[r["saved"].get(x) for x in keys], state="done")
         except Exception as e: print("job:", type(e).__name__, e, flush=True); j.update(state="failed", error="This notice could not be read because of a fault in the program. Try again.")

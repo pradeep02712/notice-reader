@@ -1,7 +1,7 @@
-# Enough for evaluate.py, the saved samples and the tests (no GPU). pypdfium2 is pinned because saved readings are looked up by the page's pixels.
+# Enough for evaluate.py, the saved samples and the tests (no GPU). pypdfium2 is pinned because saved readings are looked up by the page's pixels. Pillow 13 decodes JPEG pictures a little differently, and Patram can then read a dense page differently.
 flask>=3
 pypdfium2==5.16.0
-pillow
+pillow>=11.1,<13
 beautifulsoup4
 pytesseract
 pyspellchecker==0.9.1

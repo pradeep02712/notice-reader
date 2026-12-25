@@ -30,5 +30,18 @@ def column(second_way):
         def part(s, im, near): return "Not on this page."
     reader.ocr = lambda im: ([seen, seen], [], []); return reader.read_document([im], Fake()), asked
 d, asked = column(whole); assert asked == [False, True] and d["html"].count(">Member<") == 4 and "may be missing here" not in d["html"] and d["pages"][0]["report"]["repeats"] == []
-d, asked = column(lost); assert asked == [False, True] and "A column or a repeated entry may be missing here" in d["html"] and "Other text may be missing too" in d["html"]
+d, asked = column(lost); assert asked == [False, True] and "A column or a repeated entry may be missing here" in d["html"] and "Some text may be missing" in d["html"]
+# most of a page is lost and the second way does not help: a slightly smaller picture is tried, and kept only if it is more complete
+many = head + "".join(f"<p>Send the {w} papers to office number {i}40{i} before {i + 10}.03.2027.</p>" for i, w in enumerate(("signed", "printed", "stamped", "copied", "sealed", "original", "attested"), 1)); flat = re.sub("<[^>]*>", "\n", many)
+def smaller(third, tops=("", "")):
+    asked = []
+    class Fake(reader.Patram):
+        def __init__(s): pass
+        def read(s, im, careful=False): asked.append((im.size, careful)); return (tops[0] if im.size[1] < 700 and asked[-2][0] == (540, 720) else tops[1] if im.size[1] < 700 else third if im.size[0] < 600 else head), False
+        def part(s, im, near): return "Not on this page."
+    reader.ocr = lambda im: ([flat, flat], [], []); return reader.read_document([im], Fake()), asked
+d, asked = smaller(many); assert asked == [((600, 800), False), ((600, 800), True), ((540, 720), False)] and "attested" in d["html"] and "may be missing" not in d["html"], asked
+d, asked = smaller("<p>Office</p>"); assert len(asked) == 5 and "Board of Studies" in d["html"] and "may be missing" in d["html"], asked
+i = many.index("<p>Send the copied"); d, asked = smaller("<p>Office</p>", ("```html\n<title>Top</title>" + many[:i] + "```", "```html\n<body>" + many[i:] + "</body>```")); (w1, h1), (w2, h2) = asked[3][0], asked[4][0]; assert w1 == w2 == 600 and h1 + h2 == 800 and "attested" in d["html"] and "signed" in d["html"] and "```" not in d["html"] and "may be missing" not in d["html"]          # the third way fails too: two halves
+d, asked = run(box); assert "guarantor free" in d["html"]          # a page that is nearly complete is not read again
 print("GAPS IN THE APP PASSED")

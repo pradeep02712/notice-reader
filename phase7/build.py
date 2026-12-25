@@ -14,7 +14,7 @@ build("vllm.ipynb", "# Phase 7: Patram 1.5 on vLLM, speed and cost", [("code", r
 
 def app(name, title, folder, src):
     """The finished app on Kaggle: the files of `folder` as they are."""
-    global FILES; keep = FILES; R2 = {"engine.py": "engine", "gaps.py": "engine", "reader.py": "app", "ppocr_worker.py": "app"}
+    global FILES; keep = FILES; R2 = {"engine.py": "engine", "gaps.py": "engine", "meaning.py": "engine", "reader.py": "app", "ppocr_worker.py": "app"}
     FILES = [("code", f"%%writefile {f}\n" + rd(f"{folder or d}/{f}")) for f, d in (R2 | ({"facts.py": ""} if folder else {})).items()] + [("code", f"%%writefile {f}\n" + rd(f)) for f in ()]
     more = [("code", "%%writefile run_app.py\n" + rd((folder or "phase7") + "/run_app.py"))] + [("code", f"%%writefile {f}\n" + rd(f"phase4/{f}")) for f in ("run_ppocr.py", "run_paddle.py")]
     build(name + ".ipynb", title, more + [("code", f"NAME = {name!r}\nSRC = json.loads(r\"\"\"{json.dumps(src)}\"\"\")\n".replace("NAME", "import json\nNAME", 1) + rd("phase7/cell_test.py"))]); FILES = keep
