@@ -57,16 +57,16 @@ uv pip install --python app/paddle-env/bin/python paddlepaddle-gpu==3.3.1 --inde
 
 ## Reproduce the results
 ```
-python evaluate.py              # recomputes all our test results from saved outputs: no GPU, no internet, about a minute
+python evaluate.py              # recomputes all our test results from saved outputs: no GPU, no internet, one to two minutes
 python evaluate.py --misses     # and every single miss
 ```
-The older parts rescored to the same numbers on Windows (Python 3.13) and Linux (Python 3.14). We followed an earlier version of this README from `git clone` on a clean Kaggle machine and repaired what broke ([phase6/RESULTS.md](phase6/RESULTS.md)). **Today's version has not been through that clean-machine check yet.** To make the readings again instead of trusting ours, on a GPU:
+The older parts rescored to the same numbers on Windows (Python 3.13) and Linux (Python 3.14). On 25 December we followed this README from `git clone` on a clean Kaggle machine and repaired the one thing that broke ([phase7/RESULTS.md](phase7/RESULTS.md)); an earlier version had gone through the same check ([phase6/RESULTS.md](phase6/RESULTS.md)). To make the readings again instead of trusting ours, on a GPU:
 ```
 python fetch_pages.py phase4 phase5      # downloads the original public notices
 python phase5/live.py --set new          # 12 pages
 python phase5/live.py --set phase4       # 40 pages
 ```
-These use today's app, so they will not give exactly the Phase 4 and 5 numbers; another GPU or library version can also change a few words. The `frozen/` folders in `phase4/`, `phase5/`, `phase6/` and `phase7/` hold the code and keys as they were before each run, most of them with checksums. In the Phase 7 key, some officials' phone numbers and e-mail addresses are hidden, so that one file no longer matches its checksum ([why](phase7/RESULTS.md)). `python fetch_pages.py phase7` downloads the notices of the final test.
+These use today's app, so they will not give exactly the Phase 4 and 5 numbers; another GPU or library version can also change a few words. The `frozen/` folders in `phase4/`, `phase5/`, `phase6/` and `phase7/` hold the code and keys as they were before each run, most of them with checksums. In the Phase 7 key, some officials' phone numbers and e-mail addresses are hidden, so that one file no longer matches its checksum ([why](phase7/RESULTS.md)). `python fetch_pages.py phase7` downloads the notices of the final test (it works from our computer; on Kaggle several of the sites do not answer).
 
 Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chromium` (on a new Linux machine add `--with-deps`), `python fetch_pages.py`, `python run_tests.py`. If a site does not send one of the scans (on Kaggle, ugc.gov.in did not), the tests still run.
 

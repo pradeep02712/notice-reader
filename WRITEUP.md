@@ -60,4 +60,4 @@ Notice Reader turns a scan into one web page with real headings and tables, and 
 Sessions with screen-reader users first, and changes from what they say. Then a second check for Hindi, sideways labels, and faster reading.
 
 ## Reproduce
-`python evaluate.py` recomputes the test results above from saved outputs in about a minute, without a GPU. `phase5/live.py` reads the pages again on a GPU. Scans are linked, not copied. Code: Apache 2.0. Patram 1.5: Apache 2.0, BharatGen.
+`python evaluate.py` recomputes the test results above from saved outputs in one to two minutes, without a GPU. `phase5/live.py` reads the pages again on a GPU. Scans are linked, not copied. Code: Apache 2.0. Patram 1.5: Apache 2.0, BharatGen.
