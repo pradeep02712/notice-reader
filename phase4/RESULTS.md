@@ -64,7 +64,9 @@ So 5 were flagged, 1 half-flagged and 5 silent.
 | The 29 pages where neither got stuck: facts of 238 / rows of 82 | 230 / 77 | 229 / 77 |
 | Seconds a page on those 29 | 57 | 47 |
 
-So 4-bit fits one GPU and reads as well when it works, but gets stuck far more often. Not usable as it is. Whether the app's second reading would rescue those pages was not tested.
+So 4-bit fits one GPU and reads as well when it works, but gets stuck far more often. Not usable as it was then. Whether the app's second reading would rescue those pages was not tested.
+
+**Later (25 December):** these runs used our old shortcut. The app has dropped it and now runs in 4-bit; on the 30 pages of the final test it got stuck on one, x22 (`../phase7/RESULTS.md`).
 
 ## Most useful next fix (measured, not yet in the app)
 Letting PaddleOCR confirm values, next to Tesseract, cuts the marks from 102 to 13 on these pages. All 4 wrong e-mail addresses stay marked and the scores do not change (`check_second_reader.py`). It would add about 1.4 s a page. This was measured on the test pages themselves, so it is a promising sign, not a fair score. It also needs the planted-error test from Phase 3 before it goes in, because a second reader that confirms too easily would hide mistakes.

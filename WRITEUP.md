@@ -46,6 +46,8 @@ Notice Reader turns a scan into one web page with real headings and tables, and 
 
 **Speed and cost.** One Tesla T4 (16 GB): about 0.65 pages a minute and $9 per 1,000 pages for the GPU alone (Google list price, $0.35 an hour). Patram uses up to 8.6 GB, PaddleOCR up to 5.6 GB.
 
+**What quantisation does.** We ran Patram alone on the 40 notices in half precision (two T4, 17.5 GB) and in 4-bit (one T4, 8.6 GB), both with our old shortcut. On the 29 pages where neither got stuck, accuracy was the same: 230 against 229 of 238 facts and 77 of 82 rows each, at 57 against 47 seconds a page. But 4-bit got stuck on 11 of 40 pages, against 2. The app has since dropped the shortcut and runs in 4-bit; on the final-test pages it got stuck on one of 30, which its second try then read. Today's app was not run in half precision.
+
 ## Failures
 - **Silent mistakes.** In the final test, 12 facts were missed on pages without the two faults above, and a warning named only one of them. Most are a misread letter or a missing line; none is a wrong date or amount.
 - **Warnings miss many real mistakes on poor pictures.** When we changed digits ourselves, 98.6% of 1,890 changes were marked, but that is an easy test. Of the 84 number cells Patram really got wrong in PubTabNet, only 32 were marked, and of 95 missing or misplaced numbers, none.

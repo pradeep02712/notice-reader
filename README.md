@@ -104,6 +104,18 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 - **Smaller tests of earlier versions:** 12 fresh CBSE notices, 73 of 73 facts and 19 of 19 rows, a small and easy set. Five new documents from other bodies, 41 of 46 facts.
 - **Public benchmark, 100 PubTabNet tables, also with an earlier version:** TEDS 0.942, against 0.944 for Patram alone and 0.867 for PP-StructureV3. "Patram alone" here still used our old shortcut; without it, it may do better.
 - **Speed and memory** (final test, one Tesla T4 for each copy of the app, 4-bit): mean 92.8 s a page, median 84.5 s, about 0.65 pages a minute. Patram used up to 8.6 GB and PaddleOCR up to 5.6 GB.
+- **What quantisation does** (Patram alone on the 40 notices of Phase 4, with our old shortcut):
+
+| | Half precision, two T4 | 4-bit (nf4), one T4 |
+|---|---|---|
+| GPU memory | 17.5 GB | 8.6 GB |
+| Got stuck repeating itself | 2 of 40 pages | 11 of 40 pages |
+| Facts right, all 40 pages (of 315) | 292 | 229 |
+| Facts right, the 29 pages where neither got stuck (of 238) | 230 | 229 |
+| Table rows right, the same 29 pages (of 82) | 77 | 77 |
+| Seconds a page, the same 29 pages | 57 | 47 |
+
+  So 4-bit reads as accurately and a little faster, but got stuck far more often. The app has since dropped that shortcut and runs in 4-bit; on the 30 final-test pages it got stuck on one (x22), and the second try then read it. We have not run today's app in half precision, so we cannot compare the two there.
 - **Cost:** about $9 per 1,000 pages, counting only the GPU at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour per T4 (read on 24 December 2026).
 - **Automatic accessibility check** (axe-core, WCAG 2.1 A and AA): no violations on the pages of the 40-notice test or the app. That does not prove the pages are usable.
 - **Tried and removed:** a list of key facts (last date, fee, contact and so on) at the top of each page. In the final test 19 of the 157 answers shown as certain were wrong, so we took it out.
