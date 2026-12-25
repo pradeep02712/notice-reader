@@ -1,0 +1,47 @@
+{
+ "note": "Our final test: 30 new notices from 15 issuers, none from CBSE. The code and the answers were locked before any tool read the pages. The reading is Patram's own, and our code does not make it more accurate. In this test we kept fewer table rows than Patram alone, because of two faults of ours, which have since been repaired. What we add is headings, warnings on doubtful values and less waiting. No blind person has tested it yet.",
+ "head": [
+  "Tool",
+  "Facts right, of 382",
+  "Table rows right, of 38",
+  "Titles marked as headings, of 30",
+  "Seconds a page"
+ ],
+ "rows": [
+  [
+   "Notice Reader",
+   "357",
+   "26",
+   "23",
+   "92.8"
+  ],
+  [
+   "Patram 1.5 alone",
+   "361",
+   "35",
+   "5",
+   "123.8"
+  ],
+  [
+   "PaddleOCR, plain text",
+   "352",
+   "21",
+   "0",
+   "1.5"
+  ],
+  [
+   "Tesseract, plain OCR",
+   "332",
+   "23",
+   "0",
+   "2.0"
+  ],
+  [
+   "PP-StructureV3",
+   "253",
+   "26",
+   "21",
+   "2.7"
+  ]
+ ]
+}
