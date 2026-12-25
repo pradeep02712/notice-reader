@@ -40,7 +40,7 @@ Notice Reader turns a scan into one web page with real headings and tables, and 
 
 **Smaller tests, also earlier versions.** 12 fresh CBSE notices, a small and easy set: 73 of 73 facts, and the same again from the public repository on a clean machine. Five documents from other bodies: 41 of 46 facts.
 
-**Public benchmark: 100 random PubTabNet tables** (earlier version). These are small pictures from scientific articles; we found no public benchmark of Indian notices. TEDS (1 is perfect, merged cells repeated for all): **ours 0.942, Patram alone 0.944, PP-StructureV3 0.867.** On the strict score ours is 0.910 and Patram alone 0.925, because we repeat merged cells for screen readers. Patram may have seen this data in training; we do not know.
+**Public benchmark: 100 random PubTabNet tables** (earlier version). These are small pictures from scientific articles; we found no public benchmark of Indian notices. TEDS (1 is perfect, merged cells repeated for all): **ours 0.942, Patram alone 0.944, PP-StructureV3 0.867.** On the strict score ours is 0.910 and Patram alone 0.925, because we repeat merged cells for screen readers. "Patram alone" here still used our old shortcut; without it, it may do better. Patram may have seen this data in training; we do not know.
 
 **A correction.** We first reported 292 facts for Patram alone on the 40 notices and said our app had rescued two pages. Both came from a shortcut of ours, now removed (`phase7/RESULTS.md`).
 
