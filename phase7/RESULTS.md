@@ -166,3 +166,27 @@ The app is now **not exactly the version that was tested**. The repairs were mad
 - No page lost a fact or a row that it had in the final test.
 - **x22 takes about 7 minutes.** Our fast way of asking gets stuck there until its limit, and only the second, slower reading succeeds. That is also what filled the GPU.
 - The first repair was not enough: Patram kept the memory, PaddleOCR then failed on x22 and the app stopped using it for the pages after that. Now Patram gives its unused memory back too, and a full GPU costs PaddleOCR one page only (it is dropped for good after the fourth time). A second run on 6 pages (`recheck2.log`) had PaddleOCR on all of them, x22 included. The table above is from before this last change, which does not touch how Patram reads.
+
+# Today's README on a clean machine (25 December 2026)
+
+A fresh, private Kaggle machine (Linux, Python 3.13, Tesla T4), starting from `git clone` of the public repository. Each copy of the app could see one GPU only. `python score_clean.py` lists every step and recomputes the scores.
+
+**What broke**
+- **`fetch_pages.py` crashed at once.** A misplaced comment of ours had cut off part of a line, and we had published it without running that script again. So "Try it without a GPU" stopped at its second command, and three later steps had no pages. It was repaired in public the same day, and those steps were run again on a second clean machine, with the same repair.
+- `evaluate.py` took 110 s, not "about a minute". The README now says one to two minutes.
+
+**What worked as written:** every install step, the saved samples, all parts of `evaluate.py`, the web app with questions, the command line, `phase5/live.py`, PaddleOCR next to Patram on one 16 GB GPU, and 11 of 11 tests (after `playwright install --with-deps`, as the README says).
+
+**Known and not our fault:** on Kaggle one of 75 scans does not download (ugc.gov.in sends a web page), and `fetch_pages.py phase7` was stopped after 10 minutes because some sites do not answer. The checksum lists of `frozen/` match, apart from the two files explained above.
+
+**What the app read there.** All these pages had been seen before, so this is a check of the installation, not a test score.
+
+| | Facts | Table rows | Titles | Seconds a page |
+|---|---|---|---|---|
+| 5 documents of Phase 6, through the web app | 45 of 46 (41 before) | 1 of 2 (2) | 3 of 4 (2) | 31 to 45; the first 242, with loading the model |
+| 12 notices of Phase 5 | 72 of 73 (73) | 19 of 19 (19) | 6 of 7 (7) | mean 50.2 (72.9) |
+| One Hindi page | 10 of 11 (11) | | | 148.5 |
+
+- The leaflet that lost two boxes in Phase 6 is now read with all 11 facts, and the question about the income limit is answered.
+- New small mistakes, which the earlier version did not make: "Camerman" for "Cameraman" in a table, with no warning; the list line "Rejected payment details update" on v02 is missing with no warning that names it, though two other lost lines came back; on v09 the word "Annexure" became the main heading instead of the title; one Hindi month is spelled differently from the key.
+- The wrong letter in the NCERT e-mail address is still there, and still marked with the right address beside it.
