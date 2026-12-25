@@ -76,6 +76,7 @@ The older parts rescored to the same numbers on Windows (Python 3.13) and Linux 
 python fetch_pages.py phase4 phase5      # downloads the original public notices
 python phase5/live.py --set new          # 12 pages
 python phase5/live.py --set phase4       # 40 pages
+python fetch_pages.py phase7 && python phase5/live.py --set phase7       # the 30 pages of the final test
 ```
 These use today's app, so they will not give exactly the Phase 4 and 5 numbers; another GPU or library version can also change a few words. The `frozen/` folders in `phase4/`, `phase5/`, `phase6/` and `phase7/` hold the code and keys as they were before each run, most of them with checksums. In the Phase 7 key, some officials' phone numbers and e-mail addresses are hidden, so that one file no longer matches its checksum ([why](phase7/RESULTS.md)). `python fetch_pages.py phase7` downloads the notices of the final test (it works from our computer; on Kaggle several of the sites do not answer).
 
@@ -84,7 +85,7 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 ## How it works
 1. **Patram 1.5** reads the page picture (200 dpi) into simple HTML. It is not allowed to write layout tags, which saves time.
 2. **Tesseract** reads the page twice, on its own. A third reading of a cleaned picture, and PaddleOCR if installed, may confirm a value but never mark one as doubtful. They also help to notice missing words.
-3. **The engine** (`engine/engine.py`, plain Python) compares every date, time, amount, number and e-mail address, checks that each table value stands beside the right row, and looks for merged labels that do not fit their row. It also warns when a small word that turns the meaning around (not, no, unless, only, before, after) is lost, added or changed, and when a sentence is found in none of the second readings. If a PDF has real text inside, that text is used as one more reading.
+3. **The engine** (`engine/engine.py`, plain Python) compares every date, time, amount, number and e-mail address, checks that each table value stands beside the right row, and looks for merged labels that do not fit their row. It also warns when a small word that turns the meaning around (not, no, unless, only, before, after) is lost, added or changed, when the second readings agree on another word than ours, when a weekday does not fit its date, and when a sentence is found in none of the second readings. Words that Patram marks as crossed out by hand are announced as such. If a PDF has real text inside, that text is used as one more reading.
 4. **Second try.** If words are missing, Patram is asked for that piece again, and it is shown at the end of the page. If printed lines or a column are missing, or Patram got stuck repeating itself, the whole page is read again with all tags allowed. If much is still missing, Patram gets a slightly smaller picture, and then the page in two halves. The most complete reading is kept.
 5. **One accessible page.** One short line at the top says how many values matched and links to what needs confirming. A list at the end quotes the dates, times and amounts with the words around them, deadlines first, each linked to its place. The engine never corrects a value silently. A doubtful one is marked, with the other reading beside it when there is one. Readers can also ask Patram a question about the page.
 
@@ -95,7 +96,7 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Fixes after that test, planted mistakes, 12 fresh notices, PubTabNet | [phase5/RESULTS.md](phase5/RESULTS.md) |
 | Our own README on a clean machine, five new documents, one Hindi page | [phase6/RESULTS.md](phase6/RESULTS.md) |
 | **Final test on 30 new notices**, the fair test of Patram alone, a correction, missing text, and the last repairs | [phase7/RESULTS.md](phase7/RESULTS.md) |
-| The latest version: new warnings, listening time, JSON fields on 17 new notices, painted-over values, worse pictures, half precision | [phase8/RESULTS.md](phase8/RESULTS.md) |
+| The latest version: new warnings, listening time, changed and crossed-out words, JSON fields on 17 new notices, painted-over values, worse pictures, half precision | [phase8/RESULTS.md](phase8/RESULTS.md) |
 | How it was built | [phase1](phase1/RESULTS.md), [engine](engine/RESULTS.md), [app](app/RESULTS.md) |
 | How many notices are only pictures | [evidence/](evidence/notice_survey.csv) |
 
@@ -141,14 +142,14 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 | Seconds a page, the same 29 pages | 57 | 47 |
 
   So 4-bit reads as accurately and a little faster, but got stuck far more often. The app has since dropped that shortcut and runs in 4-bit; on the 30 final-test pages it got stuck on one (x22), and the second try then read it. 
-- **Today's app in both precisions**, on the same 30 pages of the final test (seen before, so not a test score):
+- **Today's app in 4-bit, and a slightly earlier version in half precision**, on the same 30 pages of the final test (seen before, so not a test score):
 
 | | Half precision, two T4 | 4-bit, one T4 |
 |---|---|---|
 | Facts right (of 382) | 373 | 371 |
 | Table rows right (of 38) | 35 | 35 |
-| Titles as headings (of 30) | 21 | 23 |
-| Seconds a page, mean / median | 112.2 / 77.8 | 106.1 / 69.0 |
+| Titles as headings (of 30) | 21 | 24 |
+| Seconds a page, mean / median | 112.2 / 77.8 | 104.7 / 68.4 |
 
   The accuracy is level, and 4-bit needs one GPU instead of two. Before its last repair, 4-bit had 353 facts: the 18 others are all on one dense poster, which half precision read at once ([details](phase8/RESULTS.md)).
 - **Cost:** about $9 per 1,000 pages, counting only the GPU at [Google's list price](https://cloud.google.com/products/compute/gpus-pricing) of $0.35 an hour per T4 (read on 24 December 2026).
@@ -158,7 +159,9 @@ Tests: `pip install -r requirements-dev.txt`, `python -m playwright install chro
 - **Tried and removed:** a list of key facts (last date, fee, contact and so on) at the top of each page. In the final test 19 of the 157 answers shown as certain were wrong, so we took it out.
 
 ## Limits
-- **Mistakes can go unnoticed.** In the final test, 12 facts were missed on pages that were read and had no fault of ours. A warning named only one of them. Most are a misread letter or a missing line; none is a wrong date or amount. In the 40-page test, 5 of 11 misses had no warning. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
+- **Mistakes can go unnoticed.** In the final test, 12 facts were missed on pages that were read and had no fault of ours. A warning named only one of them; a check added later marks two more. Most are a misread letter or a missing line; none is a wrong date or amount. In the 40-page test, 5 of 11 misses had no warning. On the small, blurry PubTabNet pictures it was worse: of 84 number cells with changed digits, 52 had no warning, and none of the 95 with a missing or misplaced number had one. No warning does not mean no mistake. Check important dates with whoever sent the notice.
+- **A changed word is not always noticed.** When we changed single words ourselves ("may" for "must", another weekday), 75% were marked on the final-test pages, but only 4 of 44 Roman numerals ([details](phase8/RESULTS.md)).
+- **Crossed-out words** are announced only if Patram marks them while reading, and mostly it does not: it marked 1 of 19 lines that we drew through words. An earlier version showed a crossed-out exam centre as valid.
 - **Text can still be left out.** When we removed pieces of text ourselves, the app noticed 96% or more of those with 20 words or more, but only 22% of lines with up to 3 words and 14% of single table cells. Those pages had been seen before. In the final test the check won back 5 facts, but missed most of a lost table column and part of a letterhead.
 - **Dense posters are the hardest.** On one conference poster (x02) a tiny change in the picture made Patram read only the headings, and 18 of 27 facts were lost, with a warning. The app now reads such a page again in two halves and got all 27, but it takes almost 7 minutes, and we have seen this repair work on one poster only ([details](phase8/RESULTS.md)).
 - **Some pages are very slow.** One dense fee table takes about 7 minutes, because Patram gets stuck on it before the second try succeeds.
