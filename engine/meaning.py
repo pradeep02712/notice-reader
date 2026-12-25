@@ -3,7 +3,8 @@
 lost_words: a small word such as "not" or "unless" is on our page and not on the scan, or the other way round. It is found by its neighbours: the same words
 stand on both sides of it, at least two second readings agree, and they do not have the sentence the way we do. Notices often say a thing once with "not" and once without. invented: a sentence that hardly any second reading supports, on a page they otherwise read well.
 Nothing is corrected. Both only mark the place."""
-import collections, difflib, re
+import collections, datetime, difflib, re
+import gaps
 SMALL = set("not no never nor neither without cannot except unless only excluding ineligible invalid unable before after".split())
 TOKEN = re.compile(r"\bno[.:](?=\s*[A-Z0-9])|[a-z0-9]+", re.I)          # "No." before a reference number is one token, so it is not the word "no"
 AROUND = ((2, 2), (3, 1), (1, 3))          # how many words on the left and right must be the same
@@ -51,6 +52,49 @@ def lost_words(texts, readings):
     for f in out:
         if not any(f["piece"] == p and f["start"] < e and s < f["end"] for p, s, e in seen): seen.add((f["piece"], f["start"], f["end"])); keep.append(f)
     return keep
+ROMAN = set("ii iii iv v vi vii viii ix x xi xii".split()); SHORT = set("to of in on or by is be no if as at an we it do up am pm".split())
+def _real(w):
+    """An ordinary word, not one that OCR made up."""
+    F = gaps.FREQ; return w in ROMAN or w in SHORT or (len(w) > 2 and w.isalpha() and F is not None and F[w] >= 50)
+def _between(T):
+    """{(words on the left, words on the right): the words that stand between them}."""
+    D = {}
+    for l, r in AROUND:
+        for i in range(l, len(T) - r): D.setdefault((l, *T[i - l:i], *T[i + 1:i + r + 1]), set()).add(T[i])
+    return D
+def swapped(texts, readings):
+    """Another word than the printed one: "may" for "must", "twenty" for "thirty", "Class X" for "Class XII". Marked when at least two second readings have one and the same
+    other real word between the same neighbours, and no reading has ours there. These readings must also have our word less often than we do, and theirs more often. The neighbours may stand in the next cell or paragraph. Returns the same as lost_words."""
+    S = [toks(t) for t in readings if t and t.strip()]; R = [_between(t) for t in S]; N = [collections.Counter(t) for t in S]
+    if len(R) < 2: return []
+    A = [(p, m) for p, s in enumerate(texts) for m in TOKEN.finditer(s)]; T = [m[0].lower() for _, m in A]; mine = collections.Counter(T); out = []
+    for i, w in enumerate(T):
+        if not _real(w): continue
+        votes = collections.Counter(); keys = [(l, *T[i - l:i], *T[i + 1:i + r + 1]) for l, r in AROUND if i >= l and i + r < len(T)]
+        for D, n in zip(R, N):
+            seen = set().union(*(D.get(k, ()) for k in keys))
+            if w in seen: votes.clear(); break
+            votes.update(x for x in seen if n[w] < mine[w] and n[x] > mine[x])          # a word that stands elsewhere on both pages equally often was not swapped, only its neighbours differ
+        if len(votes) != 1: continue
+        (x, n), (p, m) = votes.most_common(1)[0], A[i]
+        if n < 2 or not _real(x) or w.endswith(x) or x.endswith(w): continue          # "evaluation" for "re-evaluation" is a hyphen lost at the end of a line
+        y = [A[j][1] for j in (i - 1, i, i + 1) if 0 <= j < len(A) and A[j][0] == p]; out.append({"piece": p, "start": y[0].start(), "end": y[-1].end(), "says": " ".join(x if q is m else q[0] for q in y)})
+    return out
+DAYS = "monday tuesday wednesday thursday friday saturday sunday".split()
+DAY = re.compile(r"\b(" + "|".join(DAYS) + r")\b", re.I)
+def wrong_day(texts, dates):
+    """A weekday beside a full date that fell on another day: one of the two is wrong, on our page or on the scan. dates(text) gives [(start, end, (day, month, year))]."""
+    out = []
+    for p, s in enumerate(texts):
+        D = [d for d in dates(s) if d[2][2]]
+        for m in DAY.finditer(s):
+            near = [d for d in D if re.fullmatch(r"[\s,()\-–]*", s[m.end():d[0]] if d[0] >= m.end() else s[d[1]:m.start()])]
+            if len(near) != 1: continue
+            a, b, (d, mo, y) = near[0]
+            try: day = datetime.date(y, mo, d).weekday()
+            except ValueError: continue
+            if DAYS[day] != m[0].lower(): out.append({"piece": p, "start": min(a, m.start()), "end": max(b, m.end()), "day": DAYS[day].capitalize()})
+    return out
 HINDI = re.compile(r"[\u0900-\u097f]")
 def sentences(s):
     """(start, end) of each sentence."""

@@ -16,6 +16,7 @@ _YR = lambda y: None if not y else (2000 + int(y) if len(y) == 2 else int(y))
 PATTERNS = [
     ("email address", re.compile(r"[\w.+-]+@[\w-]+(?:\.[\w-]+)+"), lambda m: m[0].lower()),
     ("date", re.compile(r"(?<![\d/.-])(\d{1,2})\s?([./-])\s?(\d{1,2})\s?\2\s?(\d{4}|\d{2})(?!\d)"), lambda m: (int(m[1]), int(m[3]), _YR(m[4]))),
+    ("date", re.compile(r"(?<![a-z])" + _M + r"\s*(\d{1,2})\s*(?:st|nd|rd|th)?\s*,?\s*(\d{4})(?!\d)", re.I), lambda m: (int(m[2]), MONTHS[m[1][:3].lower()], int(m[3]))),          # April 02, 2027
     ("date", re.compile(r"(?<!\d)(\d{1,2})\s*(?:st|nd|rd|th)?\s*(?:of\s+)?" + _M + r"(?:,?\s*(\d{4}))?", re.I), lambda m: (int(m[1]), MONTHS[m[2][:3].lower()], _YR(m[3]))),
     ("time", re.compile(r"(?<!\d)(\d{1,2})[:.](\d{2})\s*([ap])\.?\s?m\b\.?", re.I), lambda m: (int(m[1]), int(m[2]), m[3].lower())),
     ("amount", re.compile(r"(?:₹|\brs\.?|\binr)\s*(\d[\d,]*)(?:\.\d+)?(?:\s*/-)?", re.I), lambda m: int(m[1].replace(",", ""))),
@@ -41,13 +42,17 @@ words = lambda s: re.findall(r"[a-z0-9]+", s.lower())
 HINDI = re.compile(r"[\u0900-\u097f]")
 
 # ---------------------------------------------------------------- 1. Patram HTML -> plain blocks
-INLINE = {"span", "b", "strong", "i", "em", "sup", "sub", "a", "u", "font", "small", "label", "br", "mark", "code"}
+INLINE = {"span", "b", "strong", "i", "em", "sup", "sub", "a", "u", "font", "small", "label", "br", "mark", "code", "del", "s", "strike", "ins"}
 squash = lambda s: re.sub(r"\s+", " ", s).strip()
+OPEN, SHUT = "\ue000", "\ue001"          # around crossed-out words; render() turns them into words that are spoken
+CROSSED = re.compile(f"{OPEN}([^{SHUT}]*){SHUT}")
+def plain(s): return s.replace(OPEN, "").replace(SHUT, "")
 def inline_text(node):
     if isinstance(node, Comment): return ""
     if isinstance(node, NavigableString): return str(node)
     if node.name in ("br", "img", "style", "script"): return " "
     s = "".join(inline_text(c) for c in node.children)
+    if node.name in ("del", "s", "strike") and s.strip(): return f"{OPEN}{s}{SHUT}"          # crossed out by hand on the scan: kept, and said aloud
     return s if node.name in INLINE else f" {s} "
 def parse_table(t):
     grid, span = [], {}
@@ -81,7 +86,7 @@ def parse_table(t):
         else: g += [{"text": "", "th": False, "span": 1, "origin": None} for _ in range(k)]
     return grid
 def to_blocks(src):
-    src = re.sub(r"^\s*```\w*|```\s*$", "", src)
+    src = re.sub(rf"^\s*```\w*|```\s*$|[{OPEN}{SHUT}]", "", src)
     soup = BeautifulSoup(src, "html.parser")
     for t in soup(["style", "script", "head", "title", "meta"]):
         if t.name != "head" or not t.find(["table", "p", "h1", "h2"]): t.decompose()
@@ -347,13 +352,13 @@ def cross_check(blocks, ocr, boxes=(), extra=()):
     missing = [(k, v) for k, v in missing if not any(k == a and same(k, v, b) for a, b in told)]       # already reported on its row
     return {"checked": len(mine), "confirmed": sum(m["ok"] for m in mine), "unclear": flags, "missing": missing, "rows": row_flags, "labels": label_check(blocks, ocr + extra), "second_reading": bool(ocr)}
 def meaning_check(blocks, readings, skip, chk):
-    """A lost or added "not", and sentences that no second reading saw (engine/meaning.py). Returns [{where, start, end, short, other}]."""
+    """A lost or added "not", another word than the printed one, a weekday that does not fit its date, and sentences that no second reading saw (engine/meaning.py). Returns [{where, start, end, short, other}]."""
     P = [(w, t) for w, t in pieces(blocks) if w[0] not in skip and not blocks[w[0]].get("added")]; T = [t for _, t in P]; out = []
     taken = {(f["block"], f["row"]) for f in chk["rows"] + chk["labels"]}          # those cells are marked already
-    for f in meaning.lost_words(T, readings) + meaning.invented(T, readings):
+    for f in meaning.lost_words(T, readings) + meaning.swapped(T, readings) + meaning.wrong_day(T, lambda s: [(a, b, v) for a, b, k, v in values(s) if k == "date"]) + meaning.invented(T, readings):
         w, s = P[f["piece"]]; a, b = f["start"], f["end"]; t = s[a:b]
         if isinstance(w[1], tuple) and (w[0], w[1][0]) in taken or any(x["where"] == w and x["start"] < b and a < x["end"] for x in chk["unclear"] + out): continue
-        out.append({"where": w, "start": a, "end": b, "other": f.get("says", ""), "short": t if len(t.split()) <= 12 else " ".join(t.split()[:12]) + " ..."})
+        out.append({"where": w, "start": a, "end": b, "other": f.get("says", ""), "day": f.get("day", ""), "short": t if len(t.split()) <= 12 else " ".join(t.split()[:12]) + " ..."})
     return out
 def handwriting(blocks, ocr):
     """Short lines the second reading does not support at all, or a signature repeated above the printed name."""
@@ -480,11 +485,12 @@ def parts(blocks, chk, hand, images, pre="", shift=0):
     o = []
     note = []
     for i, f in ids.items():
-        if "short" in f: note.append(f'<li><a href="#{i}">{esc(f["short"])}</a>: ' + (f'the second reading says “{esc(f["other"])}”. This changes the meaning.' if f["other"] else "the second reading did not see this sentence. It may not be on the scan.") + "</li>"); continue
+        if "short" in f: note.append(f'<li><a href="#{i}">{esc(plain(f["short"]))}</a>: ' + (f'the second reading says “{esc(f["other"])}”. This changes the meaning.' if f["other"] else f'the day and the date do not fit together. This date is a {f["day"]}. The mistake may be in the notice itself.' if f.get("day") else "the second reading did not see this sentence. It may not be on the scan.") + "</li>"); continue
         note.append(f'<li><a href="#{i}">{esc(f["text"])}</a>: {("second reading says " + esc(f["other"])) if f.get("other") else esc(f["why"])}.</li>')
     for i, f in rows.values(): note.append(f'<li><a href="#{pre}row-{i}">{esc(f["label"])}</a>: the {f["kind"]} may be wrong. ' + (f'“{esc(f["merged"])}” was copied from the row above, because the table was not clear here.' if f.get("merged") else f'The table was not clear here, and the row above has “{esc(f["edge"])}”.' if f.get("edge") else f'The second reading of this line is “{esc(f["other"])}”.' if f["other"] else "The second reading did not find it beside this row.") + "</li>")
     labels = {(f["block"], f["row"], f["col"]): (i, f) for i, f in enumerate(chk.get("labels", []), 1)}
     for i, f in labels.values(): note.append(f'<li><a href="#{pre}label-{i}">{esc(f["label"])}</a>: the label “{esc(f["text"])}” may be wrong for this row. ' + (f'The row itself says “{esc(f["says"])}”.' if f["says"] else "The second reading did not find this label, so another label may be printed here.") + "</li>")
+    for x in chk.get("crossed", []): note.append(f"<li>“{esc(x)}” looks crossed out by hand on the scan, so it may no longer apply. Patram can mark a few words too many or too few here.</li>")
     for k, v in chk["missing"]: note.append(f"<li>{esc(show(k, v))}: the second reading found this {k} on the scan, but it is missing here.</li>")
     if chk.get("cut"): note.insert(0, "<li>This page was too long to read in one go. Text near the end may be missing.</li>")
     for l in chk.get("left_out", []): note.append(f"<li>This printed line may be missing here: “{esc(l)}”.</li>")
@@ -551,7 +557,7 @@ def value_list(groups):
     """groups: [(page label or "", id prefix, items, tables, ids of doubtful places)]. The list goes to the end of the page; a link at the top leads to it."""
     out = ""
     for lab, pre, items, tables, doubt in groups:
-        li = [f'<li><a href="#{doubt.get(i, i)}">{esc(q)}</a>{" (please confirm)" if i in doubt else ""}</li>' for i, q, *_ in items[:MOST]] + ([f"<li>{len(items) - MOST} more places are not listed.</li>"] if len(items) > MOST else []) + [f'<li><a href="#{pre}table-{n}">Table {n}</a> also holds dates, times or amounts.</li>' for n in tables]
+        li = [f'<li><a href="#{doubt.get(i, i)}">{esc(plain(q))}</a>{" (please confirm)" if i in doubt else ""}</li>' for i, q, *_ in items[:MOST]] + ([f"<li>{len(items) - MOST} more places are not listed.</li>"] if len(items) > MOST else []) + [f'<li><a href="#{pre}table-{n}">Table {n}</a> also holds dates, times or amounts.</li>' for n in tables]
         if li: out += (f"<h3>{esc(lab)}</h3>" if lab else "") + f"<ul>{''.join(li)}</ul>"
     return out and f'<section class="check" aria-labelledby="dates"><h2 id="dates">Dates, times and amounts</h2><p>Quoted from the page, deadlines first where the words show one.</p>{out}</section>'
 def check_box(chks, notes, images, hindi, values=""):
@@ -568,6 +574,7 @@ def check_box(chks, notes, images, hindi, values=""):
     end = '<section class="check" aria-labelledby="confirm"><h2 id="confirm">About this reading</h2>' + (f"<p>Please confirm these before you rely on them:</p>{lst}" if n else "") + "".join(f"<p>{x}</p>" for x in more) + "</section>"
     return f'<section class="check" aria-labelledby="chk"><h2 id="chk">Reading check</h2><p>{head}</p></section>', values + ("\n" if values else "") + end
 def shell(name, body, lang="en-IN"):
+    name = plain(name); body = body.replace(OPEN, "[crossed out by hand on the scan: ").replace(SHUT, "]")
     return f'<!DOCTYPE html>\n<html lang="{lang}">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{esc(name)}</title><style>{CSS}</style></head>\n<body>\n<main>\n{body}\n</main>\n</body>\n</html>\n'
 has_hindi = lambda blocks: any(HINDI.search(s) for _, s in pieces(blocks))
 def render(blocks, chk, hand, images, title=None):
@@ -606,4 +613,5 @@ def convert(patram_html, ocr=(), title=None, boxes=(), cut=False, extra=(), adde
     chk = cross_check([dict(b, text="") if i in skip else b for i, b in enumerate(blocks)], ocr, boxes, extra)
     chk.update(file_text=file_text, cut=cut, left_out=left_out(blocks, ocr), added=bool(added))
     mine = " ".join(x for _, x in pieces(blocks)); chk["gaps"] = gaps.find_gaps(mine, ocr + list(extra)); chk["repeats"] = gaps.find_repeats(mine, ocr + list(extra)); chk["meaning"] = meaning_check(blocks, ocr + list(extra), skip, chk)
+    chk["crossed"] = [squash(x) for _, t in pieces(blocks) for x in CROSSED.findall(t) if squash(x)]
     return {"html": render(blocks, chk, hand, images, title), "blocks": blocks, "report": dict(chk, handwriting=hand, images=images, rejoined=joined)}
