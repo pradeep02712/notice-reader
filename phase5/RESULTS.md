@@ -2,6 +2,8 @@
 
 24 December 2026, Kaggle, 2 x Tesla T4. `python evaluate.py` in the main folder recomputes every number here from the saved outputs.
 
+**Note, 25 December 2026.** "Patram alone" in this file is the first reading of our app, which used a shortcut of ours. On the 40 pages of Phase 4 that shortcut held Patram back (`../phase7/RESULTS.md`). Patram asked plainly was not run on the pages in this file.
+
 ## 1. What we changed after the 40-notice test
 - **PaddleOCR (PP-OCRv6 medium) is an extra checker** beside Tesseract. It may confirm a value; it never raises an alarm. The app works without it.
 - **The late-fee label.** If a label is merged over a row whose own text disagrees ("Normal fee" beside "Late Fee of Rs. 2000"), the page now warns. It does not guess the right label.

@@ -2,6 +2,8 @@
 
 24 December 2026, Kaggle, 2 x Tesla T4. `python report.py` recomputes every score below from the saved outputs; add `--misses` to list each miss.
 
+**Correction, 25 December 2026.** "Patram alone" below is Patram with a shortcut of ours, which held it back. Asked plainly it gets 308 facts, 84 rows and 2 titles, never gets stuck, and takes 118.6 s a page. So our code does not read more accurately than Patram alone, and the "rescue" below only repaired what our own shortcut had caused. See `../phase7/RESULTS.md`.
+
 ## Method
 - **Pages.** One random page (seed 4040) from each image-only document we had found and not used before. 72 candidates; the first 40 that passed a fixed screening rule (English notices, circulars, annexures and forms). `pages/sources.json` has every link.
 - **Key.** Written by eye before any tool read the pages: 315 facts (word for word), 88 table rows, 22 titles. The key, the scorer and our engine were frozen with checksums before the run (`frozen/`).
@@ -12,7 +14,7 @@
 | | Facts right (of 315) | Table rows right (of 88) | Rows, ignoring serial numbers | Titles marked as headings (of 22) | Pages with nothing missed (of 40) | Seconds a page |
 |---|---|---|---|---|---|---|
 | **Our system** | **307 (97%)** | **85** | **85** | **21** | **31** | 94.6 |
-| Patram alone | 292 (93%) | 83 | 83 | 3 | 27 | 70.9 |
+| Patram with our shortcut | 292 (93%) | 83 | 83 | 3 | 27 | 70.9 |
 | PaddleOCR (PP-OCRv6 medium, see correction), plain text | 303 (96%) | 73 | 74 | 0 | 23 | 1.4 |
 | Tesseract, psm 6 | 302 (96%) | 20 | 30 | 0 | 21 | 2.5 |
 | Tesseract, default | 299 (95%) | 10 | 28 | 0 | 20 | 2.5 |
@@ -36,8 +38,8 @@
 So 5 were flagged, 1 half-flagged and 5 silent.
 
 ## What our engine adds to Patram
-- **Rescue.** On t21 and t37 Patram got stuck repeating itself and gave none of the 13 facts. The app noticed, read the page again, and got all 13.
-- **Structure.** 21 of 22 titles are headings, against 3 from Patram alone.
+- **Rescue (withdrawn, see the correction at the top).** On t21 and t37 Patram, with our shortcut, got stuck repeating itself and gave none of the 13 facts. The app noticed, read the page again, and got all 13.
+- **Structure.** 21 of 22 titles are headings, against 2 from Patram alone (3 with our shortcut).
 - Automatic accessibility check (axe-core, WCAG 2.1 A and AA): 0 violations on 40 pages (`check_axe.py`). This does not prove the pages are usable; no screen-reader user has tried them yet.
 
 ## Weak points
@@ -49,7 +51,7 @@ So 5 were flagged, 1 half-flagged and 5 silent.
 ## Limits of this test
 - 34 of the 40 pages are from CBSE. Some layouts and address lists resemble pages used earlier, though no document was reused.
 - One person's key, not checked by anyone else yet.
-- 88 rows come from 12 pages, and 48 of them from two pages (t29, t31), so the row score leans on those. Without them the order is the same: our system 38 of 40, Patram alone 38, plain PaddleOCR 27, PP-StructureV3 25, Tesseract (psm 6) 19, Docling 10.
+- 88 rows come from 12 pages, and 48 of them from two pages (t29, t31), so the row score leans on those. Without them the order is the same: our system 38 of 40, Patram with our shortcut 38, plain PaddleOCR 27, PP-StructureV3 25, Tesseract (psm 6) 19, Docling 10.
 - English notices only. Hindi text was not scored.
 - Not done: the planned 100 recreated scans. The 100 public benchmark tables were done later, in Phase 5 (`../phase5/RESULTS.md`).
 
