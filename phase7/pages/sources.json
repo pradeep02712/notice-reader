@@ -1,0 +1,188 @@
+{
+ "x01": {
+  "url": "https://www.nios.ac.in/media/documents/notification/yr2025/Exam/Notification-61-2025.pdf",
+  "page": 1,
+  "of": 5,
+  "sha256": "fba8c623a82d30525983206ad6956635b478d481a5527f589a7f9d4a40d2617f"
+ },
+ "x02": {
+  "url": "https://www.nios.ac.in/media/documents/CBC/flyer.pdf",
+  "page": 1,
+  "of": 2,
+  "sha256": "671fbed46b1f2ca366e0286ce75f0e7e70586e3654e181d277794f868bbc0148"
+ },
+ "x03": {
+  "url": "https://www.ugc.gov.in/pdfnews/2808195_Extantion-of-last-date-ODL-OL-Programmes.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "c0724092e1d78d2cbac745a8cbf751ae4c34eb8b98f93487b3dc588b6437ad6d"
+ },
+ "x04": {
+  "url": "https://www.pondiuni.edu.in/wp-content/uploads/2025/12/PublicHolidays-2026.pdf",
+  "page": 1,
+  "of": 4,
+  "sha256": "e2c85a5fd00ef38d0479634b680083d28f06c9b032ee8ee37f1952c49cc70756"
+ },
+ "x05": {
+  "url": "https://nehu.ac.in/public/assets/files/announcements/20240927103639_Notification-BOS-in-Computer-Sciences.pdf",
+  "page": 1,
+  "of": 2,
+  "sha256": "cc95f58b9051dbfb6099788a673209c0552491416457d9c7db5c880d7f2d8da4"
+ },
+ "x06": {
+  "url": "https://cms.api.cuk.ac.in/uploads/2026/12/Postponement_of_XI_Convocation.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "a1e3b45083c3a9f977e943f511d4dba6b4b15aec73250fd73783532eda0a98e5"
+ },
+ "x07": {
+  "url": "https://cms.api.cuk.ac.in/uploads/2026/11/National_Scholarship_portal-_AY_202627-Instructions_for_verification_scholarship.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "d67852a9c363465e1f6766d54d4c5a2f3c898441aee3922b75ee3c7894e7d801"
+ },
+ "x08": {
+  "url": "https://cms.api.cuk.ac.in/uploads/2026/12/Quatitions_are_invited_for_Cleaning_of_underground_sumps_and_overhead_tanks_in_C.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "8263f642eb2d3eeee09f83c48e97d65f8057e1694e70e3b88f05d8aebee00639"
+ },
+ "x09": {
+  "url": "https://www.aiims.edu/images/pdf/Departments_Centers/Anatomy/Will%20form%20for%20Body%20Donation.pdf",
+  "page": 1,
+  "of": 2,
+  "sha256": "15d695e6263f0e2fedfb38465729246c13c1d5d7f1a0d5d5a8fbe7d4563e52a7"
+ },
+ "x10": {
+  "url": "https://www.aiims.edu/images/pdf/events/blood%20bank-29-7-25.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "36ba8189216de7149feca33c3f7100a0532383639323a693680b24536eff8657"
+ },
+ "x11": {
+  "url": "https://nmc.org.in/storage/announcements/Messageforthechairman.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "eb950f7054a4feca79dd0709b8e81e1232143647e2328939fdb79fed05b6a354"
+ },
+ "x12": {
+  "url": "https://www.hpbose.org/Admin/Upload/Notification%20CS%20DS%20Date%20extension%20September-October%202026%20examination.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "1f8a04c6fb8a90d3b993fc86f28921badd5b1796d524cf5ab74a923dc730bcee"
+ },
+ "x13": {
+  "url": "https://cdnbbsr.s3waas.gov.in/s32d2ca7eedf739ef4c3800713ec482e1a/uploads/2026/12/2026122393.pdf",
+  "page": 1,
+  "of": 6,
+  "sha256": "a0e594a455c7b7c627eb46579930b9717faab41aa64296570a650f4e4583726d"
+ },
+ "x14": {
+  "url": "https://www.du.ac.in/uploads/evm-vvpat.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "db5a6441424114d294f42e8ce00550679944e0890d15bb011f27ea813ee74af9"
+ },
+ "x15": {
+  "url": "https://www.du.ac.in/uploads/Press%20Release%20-%20DU%20announces%20launch%20of%20Project%20Management%20System.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "6619f6b9f39b696c2bbb3dcc643eb5cb85c76822a57d502538ca8c33f80cb75c"
+ },
+ "x16": {
+  "url": "https://www.du.ac.in/uploads/new-web/15092025-dusu-Advisory-Restriction-%20Vehicle-North%20Campus.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "280687c0b1bf45ba3161e9ad4cd3cf2e6b572344d4d7b3abd25ab8c6ff46e6c4"
+ },
+ "x17": {
+  "url": "https://cup.edu.in/sites/default/files/Public%20Notice%20No_563.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "e3ea49c5c22ac1e2a352b68400169519b13d5ce3aa187046371838f7438b4921"
+ },
+ "x18": {
+  "url": "https://cup.edu.in/sites/default/files/NT%20Result%20advt%2013%20nov%2026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "3eb64b5548e6a68ff612344fad1730dcdf76822cb30318b15e90b1fc27ba90c7"
+ },
+ "x19": {
+  "url": "https://d3swgpghzvje7l.cloudfront.net/WebAdmin/pdf/RecentAnnouncement/0_04_04_2025_638793456149095813.pdf",
+  "page": 1,
+  "of": 6,
+  "sha256": "4a6be0c5ba8c1465b8396f9515ebf15a9e932ced3f7d4c0d2564c8e0048ac5a6"
+ },
+ "x20": {
+  "url": "https://www.bse.telangana.gov.in/pdf/DPSE%202nd%20year%20PRESS%20NOTE.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "e8cb78171f2bcde886aacceb17124eaabb61d244f1e1391f40000f3db0e074aa"
+ },
+ "x21": {
+  "url": "https://www.bse.telangana.gov.in/pdf/HM_Instructions2017.pdf",
+  "page": 1,
+  "of": 11,
+  "sha256": "90bb62a8ebec45b0f10c35ceb4541ca0dd1039a397e73aac4e751b2c29623377"
+ },
+ "x22": {
+  "url": "https://www.bse.telangana.gov.in/PDF/WEB%20NOTE%20ON%20EXCESS%20COLLECTION%20OF%20FEE_04112026_REV.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "bf4026f8211b9019dc85b0d41b25fdfe4d6e127e9818ab75e29ab67513e114b1"
+ },
+ "x23": {
+  "url": "https://www.bse.telangana.gov.in/pdf/Online%20Instructions.pdf",
+  "page": 1,
+  "of": 4,
+  "sha256": "3fe6b332927615d1427ce3c85e34d8f0a24fe627fb9784d5e26fdae1cff71f66"
+ },
+ "x24": {
+  "url": "https://www.bse.telangana.gov.in/pdf/HMACCOUNTTEST2015.pdf",
+  "page": 1,
+  "of": 5,
+  "sha256": "d86eeb25cf54d0ee65c21e1be283ad8be7aac895c237f811f2b47fcd3254f6bc"
+ },
+ "x25": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/06/notification_exam_modified.pdf",
+  "page": 1,
+  "of": 2,
+  "sha256": "ca45c64f26dfc6de9cb0162b3f913afadd5a25e8fd51e626c0524c12a30b35ad"
+ },
+ "x26": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/08/Notification-Regarding-Declaration-of-Results-for-HS-Level-ASOS-Examination-2026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "cc111c6d3d7b94a3e5c5cc726543e6b6846394cf4206faf3365f095f68def84a"
+ },
+ "x27": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/12/Notification-regarding-Extension-of-Form-Fill-up-for-HS-Final-Examination-2027.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "19278a10385a553ca9c99dec763b69af0d8029fb739d60ed272ba5efc82627c1"
+ },
+ "x28": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/10/NOTIFICATION-REGARDING-THE-REOPENING-OF-ONLINE-REGISTRATION-CORRECTION-FOR-THE-SESSION-2025–26.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "ed7949d75c47f1019584a8adb3477919ab0e8963ef5935f47979ebe3018e1346"
+ },
+ "x29": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/12/Revised-Programme-of-HS-Final-Examination-2027.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "25abfc2b389275f1a073bcef12259d2a2df83000d75db7b363cd6438e9694904"
+ },
+ "x30": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/12/Notification-Online-portal-for-enrollment-of-failed-candidates-of-HS-Final-Examination-2026-to-appear-in-Special-HS-Examination-2027.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "938572ed98cdeb7aaf7d7198b30a53c48da43fd3adae1c960cd674d08daa5279"
+ },
+ "x31": {
+  "url": "https://ahsec.assam.gov.in/wp-content/uploads/2026/06/Notification-regarding-the-Reopening-of-DARPAN-Admission-portal-for-the-students-of-HSLC-Compartmental-Examination-Result-2026.pdf",
+  "page": 1,
+  "of": 1,
+  "sha256": "536c1d470fdeafc5928242cbdaea4591cc161d8cdef042d8a97d4d60abec57b4"
+ }
+}

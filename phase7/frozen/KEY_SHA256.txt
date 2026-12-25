@@ -1,0 +1,3 @@
+key and scoring locked 25 Dec 2026 02:11, before any tool had read the pages
+5c1b28f6b1ecdb2a08c97b263f1d2674dc9868121d301eb80ece08466aa0d5f2 *key7_before_run.py
+48661c91fa81a871ad17ba4dc0a7b78d2de3e40a96d307c7941b3baff20bdd05 *score_test_before_run.py
