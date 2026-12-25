@@ -26,6 +26,7 @@ sys.modules["torch"] = types.SimpleNamespace(cuda=types.SimpleNamespace(device_c
 import logging; logging.getLogger("werkzeug").setLevel(40)
 src = (A / "kaggle_cell.py").read_text(encoding="utf-8").replace("DATESHEET", '"x.pdf"', 1).replace("/kaggle/working", tmp)
 src = src.replace("reader.pytext(", "str(")
+import socket; k = socket.socket(); k.bind(("127.0.0.1", 0)); port = k.getsockname()[1]; k.close(); assert src.count("7860") == 2; src = src.replace("7860", str(port))          # a free port, so that an app already open on 7860 is not asked instead
 src = src.replace('glob.glob(f"/kaggle/input/**/{n}.jpg", recursive=True)[0]', f'"{T.as_posix()}/" + n + ".png"').replace("one(f, fetch(B + f), asks)", 'one(f, im("n01"), [(1, q) for _, q in asks])')
 exec(src, {}); D = json.load(open(tmp + "/phase3_results.json", encoding="utf-8")); assert len(D["docs"]) == 5 and all(x["state"] == "done" for x in D["docs"].values()) and len(D["asks"]) == 6 and "NO ANSWER" not in str(D["asks"])
 print("RESCUE AND REHEARSAL PASSED")
